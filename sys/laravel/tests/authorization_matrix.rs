@@ -24,6 +24,8 @@ enum Expect {
     LoginRequired,
     /// A rejected form: 422, or a redirect back with errors.
     Invalid,
+    /// This exact status (for example 409: allowed, but nothing to do yet).
+    Status(u16),
     /// Any redirect (an action that succeeded and sends the browser on).
     Redirect,
 }
@@ -60,6 +62,14 @@ const MATRIX: &[Row] = &[
     // Home and sign out: any signed-in user.
     row("GET", "/", LOGIN, Ok, Ok),
     row("POST", "/logout", LOGIN, RedirectTo("/login"), RedirectTo("/login")),
+    // The student's JSON API: the student only (the admin gets 404). With no questions yet, starting
+    // a round answers 409; an empty answer is rejected.
+    row("GET", "/api/today", LOGIN, Ok, NotFound),
+    row("POST", "/api/rounds", LOGIN, Status(409), NotFound),
+    row("POST", "/api/attempts", LOGIN, Invalid, NotFound),
+    row("GET", "/api/review/due", LOGIN, Ok, NotFound),
+    row("POST", "/api/diagnostic", LOGIN, Status(409), NotFound),
+    row("GET", "/api/tower", LOGIN, Ok, NotFound),
     // Admin area: admin only; the student gets a 404 so the page's existence is not revealed.
     row("GET", "/admin", LOGIN, NotFound, Ok),
     row("GET", "/admin/import", LOGIN, NotFound, Ok),
@@ -147,6 +157,7 @@ fn check(response: &laravel::testing::TestResponse, expect: Expect, what: &str) 
                 response.assert_redirect_to("/login");
             }
         }
+        Status(code) => assert_eq!(response.status().as_u16(), code, "{what}"),
         Redirect => {
             response.assert_redirect();
         }

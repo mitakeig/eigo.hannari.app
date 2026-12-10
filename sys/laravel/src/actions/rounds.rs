@@ -1,0 +1,707 @@
+//! Rounds, answers, the review queue, today's summary and the tower: database work around the pure
+//! `learning::*` rules. Handlers call these; no learning rule is written here.
+//!
+//! Every function takes the student's id from the signed-in session (never from a request), and a
+//! question's correct answer leaves this module only inside an [`AnswerResult`], after the answer
+//! has been recorded.
+
+use std::collections::{HashMap, HashSet};
+
+use laravel::db;
+use laravel::model::{create, update};
+use laravel::time::Timestamp;
+use serde::Serialize;
+
+use crate::learning::mastery::{self, Status, TopicAttempt, TopicMastery};
+use crate::learning::review::{self, ReviewOutcome};
+use crate::learning::selection::{self, Candidate, Pick, RoundInput, Slot};
+use crate::learning::trend::{self, TrendAttempt};
+use crate::learning::{Day, streak};
+use crate::models::{
+    Attempt, AttemptMode, DailyProgress, Question, ReviewItem, Round, RoundMode, RoundQuestion, RoundSlot, Setting,
+    Topic,
+};
+use crate::timezone::{day_of, today, today_day};
+
+/// Questions asked in the last this-many answers are avoided when a round is chosen.
+const RECENT_ANSWERS: usize = 20;
+const DEFAULT_GOAL: i16 = 3;
+
+fn timestamp_of(day: Day) -> Timestamp {
+    Timestamp::from_second(day.start_unix_seconds()).expect("a day is inside the timestamp range")
+}
+
+fn now() -> Timestamp {
+    laravel::now().timestamp()
+}
+
+fn date_text(day: Day) -> String {
+    timestamp_of(day)
+        .in_tz(crate::timezone::APP_TIMEZONE)
+        .expect("Asia/Tokyo is in the bundled IANA database")
+        .date()
+        .to_string()
+}
+
+fn slot_of(slot: Slot) -> RoundSlot {
+    match slot {
+        Slot::Weak => RoundSlot::Weak,
+        Slot::Review => RoundSlot::Review,
+        Slot::Strong => RoundSlot::Strong,
+        Slot::Filler => RoundSlot::Filler,
+    }
+}
+
+// ---------------------------------------------------------------- history
+
+/// Everything one student has answered, with the topic of every question.
+struct History {
+    attempts: Vec<Attempt>,
+    topic_of: HashMap<u64, u64>,
+    topics: Vec<Topic>,
+}
+
+async fn history(user_id: u64) -> laravel::Result<History> {
+    let attempts = Attempt::query()
+        .filter(Attempt::user_id.eq(user_id))
+        .order_by(Attempt::answered_at.asc())
+        .order_by(Attempt::id.asc())
+        .get()
+        .await?;
+    let topic_of = Question::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|q| (q.id, q.topic_id))
+        .collect();
+    let topics = Topic::query()
+        .order_by(Topic::sort_order.asc())
+        .order_by(Topic::id.asc())
+        .get()
+        .await?;
+    Ok(History {
+        attempts,
+        topic_of,
+        topics,
+    })
+}
+
+impl History {
+    fn topic_ids(&self) -> Vec<u64> {
+        self.topics.iter().map(|t| t.id).collect()
+    }
+
+    fn mastery(&self) -> Vec<TopicMastery> {
+        let attempts: Vec<TopicAttempt> = self
+            .attempts
+            .iter()
+            .filter_map(|a| {
+                Some(TopicAttempt {
+                    topic_id: *self.topic_of.get(&a.question_id)?,
+                    correct: a.is_correct,
+                    at: a.answered_at.as_second(),
+                })
+            })
+            .collect();
+        mastery::compute(&self.topic_ids(), &attempts)
+    }
+
+    fn topic_name(&self, topic_id: u64) -> String {
+        self.topics
+            .iter()
+            .find(|t| t.id == topic_id)
+            .map(|t| t.name.clone())
+            .unwrap_or_default()
+    }
+}
+
+/// Open review items that are due today or earlier, most overdue first.
+async fn due_items(user_id: u64, today: Day) -> laravel::Result<Vec<ReviewItem>> {
+    ReviewItem::query()
+        .filter(ReviewItem::user_id.eq(user_id))
+        .filter(ReviewItem::open())
+        .filter(ReviewItem::due_at.lt(timestamp_of(today.plus(1))))
+        .order_by(ReviewItem::due_at.asc())
+        .order_by(ReviewItem::id.asc())
+        .get()
+        .await
+}
+
+// ---------------------------------------------------------------- rounds
+
+/// A question as the student sees it before answering: no correct answer, no explanation.
+#[derive(Clone, Debug, Serialize)]
+pub struct QuestionView {
+    pub id: u64,
+    pub position: i16,
+    pub topic: String,
+    pub stem: String,
+    pub options: Vec<String>,
+    pub answered: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct RoundView {
+    pub round_id: u64,
+    pub mode: RoundMode,
+    pub total: usize,
+    pub answered: usize,
+    pub questions: Vec<QuestionView>,
+}
+
+async fn view(round: &Round) -> laravel::Result<RoundView> {
+    let slots = RoundQuestion::query()
+        .filter(RoundQuestion::round_id.eq(round.id))
+        .order_by(RoundQuestion::position.asc())
+        .get()
+        .await?;
+    let ids: Vec<u64> = slots.iter().map(|s| s.question_id).collect();
+    let questions: HashMap<u64, Question> = Question::query()
+        .filter(Question::id.is_in(ids))
+        .get()
+        .await?
+        .into_iter()
+        .map(|q| (q.id, q))
+        .collect();
+    let topics: HashMap<u64, String> = Topic::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|t| (t.id, t.name))
+        .collect();
+    let answered: HashSet<u64> = Attempt::query()
+        .filter(Attempt::round_id.eq(round.id))
+        .get()
+        .await?
+        .into_iter()
+        .map(|a| a.question_id)
+        .collect();
+
+    let questions: Vec<QuestionView> = slots
+        .iter()
+        .filter_map(|s| {
+            let q = questions.get(&s.question_id)?;
+            Some(QuestionView {
+                id: q.id,
+                position: s.position,
+                topic: topics.get(&q.topic_id).cloned().unwrap_or_default(),
+                stem: q.stem.clone(),
+                options: q.options.0.clone(),
+                answered: answered.contains(&q.id),
+            })
+        })
+        .collect();
+    Ok(RoundView {
+        round_id: round.id,
+        mode: round.mode,
+        total: questions.len(),
+        answered: questions.iter().filter(|q| q.answered).count(),
+        questions,
+    })
+}
+
+/// Starts a round (or the diagnostic). An unfinished one of the same kind is resumed instead, so a
+/// reload returns to the same questions. `None` when there are no approved questions at all.
+pub async fn start(user_id: u64, mode: RoundMode, seed: u64) -> laravel::Result<Option<RoundView>> {
+    let open = Round::query()
+        .filter(Round::user_id.eq(user_id))
+        .filter(Round::mode.eq(mode))
+        .filter(Round::completed_at.is_null())
+        .order_by(Round::id.desc())
+        .first()
+        .await?;
+    if let Some(round) = open {
+        return Ok(Some(view(&round).await?));
+    }
+
+    let candidates: Vec<Candidate> = Question::query()
+        .filter(Question::approved())
+        .get()
+        .await?
+        .into_iter()
+        .map(|q| Candidate {
+            question_id: q.id,
+            topic_id: q.topic_id,
+            approved: true,
+        })
+        .collect();
+    if candidates.is_empty() {
+        return Ok(None);
+    }
+
+    let history = history(user_id).await?;
+    let picks: Vec<Pick> = match mode {
+        RoundMode::Round => {
+            let today = today_day();
+            let due: Vec<u64> = due_items(user_id, today).await?.iter().map(|i| i.question_id).collect();
+            let recent: Vec<u64> = history
+                .attempts
+                .iter()
+                .rev()
+                .take(RECENT_ANSWERS)
+                .map(|a| a.question_id)
+                .collect();
+            selection::select_round(&RoundInput {
+                candidates: &candidates,
+                mastery: &history.mastery(),
+                due_reviews: &due,
+                recent: &recent,
+                seed,
+            })
+        }
+        RoundMode::Diagnostic => selection::select_diagnostic(&history.topic_ids(), &candidates, seed).picks,
+    };
+    if picks.is_empty() {
+        return Ok(None);
+    }
+
+    let round = db::transaction(async |_tx| {
+        let round = create!(Round {
+            user_id,
+            mode,
+            started_at: now()
+        })
+        .await?;
+        for (position, pick) in picks.iter().enumerate() {
+            create!(RoundQuestion {
+                round_id: round.id,
+                question_id: pick.question_id,
+                position: position as i16,
+                slot: slot_of(pick.slot),
+            })
+            .await?;
+        }
+        Ok(round)
+    })
+    .await?;
+    Ok(Some(view(&round).await?))
+}
+
+// ---------------------------------------------------------------- answers
+
+pub struct AnswerInput {
+    pub round_id: u64,
+    pub question_id: u64,
+    pub chosen_index: i16,
+    pub ms_taken: Option<i32>,
+}
+
+/// What the student gets back after answering: the first time the correct answer is revealed.
+#[derive(Clone, Debug, Serialize)]
+pub struct AnswerResult {
+    pub is_correct: bool,
+    pub chosen_index: i16,
+    pub correct_index: i16,
+    pub explanation: String,
+    pub source_url: Option<String>,
+    /// True when this question was already answered in the round (a resend): nothing new was recorded.
+    pub repeated: bool,
+    pub answered: usize,
+    pub total: usize,
+    pub round_complete: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AnswerError {
+    /// No such round, or it belongs to someone else (the same answer, so ids cannot be probed).
+    RoundNotFound,
+    /// The question is not part of this round.
+    NotInRound,
+}
+
+async fn counts(round_id: u64) -> laravel::Result<(usize, usize)> {
+    let answered = Attempt::query().filter(Attempt::round_id.eq(round_id)).count().await?;
+    let total = RoundQuestion::query()
+        .filter(RoundQuestion::round_id.eq(round_id))
+        .count()
+        .await?;
+    Ok((answered as usize, total as usize))
+}
+
+/// Applies the review rules for one recorded answer.
+async fn update_review(
+    user_id: u64,
+    question_id: u64,
+    mode: AttemptMode,
+    correct: bool,
+    today: Day,
+) -> laravel::Result<()> {
+    let open = ReviewItem::query()
+        .filter(ReviewItem::user_id.eq(user_id))
+        .filter(ReviewItem::question_id.eq(question_id))
+        .filter(ReviewItem::open())
+        .first()
+        .await?;
+    let outcome = match (&open, mode) {
+        (Some(item), AttemptMode::Review) => Some(review::on_review_answer(item.step as u8, correct, today)),
+        _ => review::on_round_answer(open.as_ref().map(|i| i.step as u8), correct, today),
+    };
+    match (outcome, open) {
+        (Some(ReviewOutcome::Active { step, due_day }), Some(mut item)) => {
+            update!(item {
+                step: step as i16,
+                due_at: timestamp_of(due_day),
+            })
+            .await?;
+        }
+        (Some(ReviewOutcome::Active { step, due_day }), None) => {
+            create!(ReviewItem {
+                user_id,
+                question_id,
+                step: step as i16,
+                due_at: timestamp_of(due_day),
+            })
+            .await?;
+        }
+        (Some(ReviewOutcome::Graduated), Some(mut item)) => {
+            update!(item {
+                graduated_at: Some(now())
+            })
+            .await?;
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+async fn bump_progress(user_id: u64, questions: i32, correct: i32, rounds: i32) -> laravel::Result<()> {
+    let day = today();
+    let row = DailyProgress::query()
+        .filter(DailyProgress::user_id.eq(user_id))
+        .filter(DailyProgress::date.eq(day))
+        .first()
+        .await?;
+    match row {
+        Some(mut row) => {
+            update!(row {
+                questions_done += questions,
+                correct_count += correct,
+                rounds_done += rounds,
+            })
+            .await?;
+        }
+        None => {
+            create!(DailyProgress {
+                user_id,
+                date: day,
+                questions_done: questions,
+                correct_count: correct,
+                rounds_done: rounds,
+            })
+            .await?;
+        }
+    }
+    Ok(())
+}
+
+/// Records one answer, all in one transaction: the attempt, the review queue, today's progress and
+/// the round's completion. Answering the same question again in the same round changes nothing.
+pub async fn answer(user_id: u64, input: AnswerInput) -> laravel::Result<Result<AnswerResult, AnswerError>> {
+    db::transaction(async |_tx| {
+        // Locking the round makes two simultaneous sends of one answer take turns.
+        let Some(round) = Round::query()
+            .filter(Round::id.eq(input.round_id))
+            .filter(Round::user_id.eq(user_id))
+            .lock_for_update()
+            .first()
+            .await?
+        else {
+            return Ok(Err(AnswerError::RoundNotFound));
+        };
+        let Some(slot) = RoundQuestion::query()
+            .filter(RoundQuestion::round_id.eq(round.id))
+            .filter(RoundQuestion::question_id.eq(input.question_id))
+            .first()
+            .await?
+        else {
+            return Ok(Err(AnswerError::NotInRound));
+        };
+        let question = Question::query()
+            .filter(Question::id.eq(input.question_id))
+            .first()
+            .await?
+            .expect("a round question points at an existing question");
+
+        let result = |attempt: &Attempt, repeated: bool, answered: usize, total: usize, complete: bool| AnswerResult {
+            is_correct: attempt.is_correct,
+            chosen_index: attempt.chosen_index,
+            correct_index: question.answer_index,
+            explanation: question.explanation.clone(),
+            source_url: question.source_url.clone(),
+            repeated,
+            answered,
+            total,
+            round_complete: complete,
+        };
+
+        let previous = Attempt::query()
+            .filter(Attempt::round_id.eq(round.id))
+            .filter(Attempt::question_id.eq(question.id))
+            .first()
+            .await?;
+        if let Some(previous) = previous {
+            let (answered, total) = counts(round.id).await?;
+            return Ok(Ok(result(
+                &previous,
+                true,
+                answered,
+                total,
+                round.completed_at.is_some(),
+            )));
+        }
+
+        let mode = match (round.mode, slot.slot) {
+            (RoundMode::Diagnostic, _) => AttemptMode::Diagnostic,
+            (RoundMode::Round, RoundSlot::Review) => AttemptMode::Review,
+            (RoundMode::Round, _) => AttemptMode::Round,
+        };
+        let correct = input.chosen_index == question.answer_index;
+        let attempt = create!(Attempt {
+            user_id,
+            question_id: question.id,
+            chosen_index: input.chosen_index,
+            is_correct: correct,
+            mode,
+            answered_at: now(),
+            ms_taken: input.ms_taken,
+            round_id: Some(round.id),
+        })
+        .await?;
+
+        update_review(user_id, question.id, mode, correct, today_day()).await?;
+
+        let (answered, total) = counts(round.id).await?;
+        let complete = answered >= total;
+        if complete {
+            let mut round = round;
+            update!(round {
+                completed_at: Some(now())
+            })
+            .await?;
+        }
+        // Only a finished normal round counts toward the goal and the streak.
+        let rounds = i32::from(complete && mode != AttemptMode::Diagnostic);
+        bump_progress(user_id, 1, i32::from(correct), rounds).await?;
+
+        Ok(Ok(result(&attempt, false, answered, total, complete)))
+    })
+    .await
+}
+
+// ---------------------------------------------------------------- summaries
+
+#[derive(Clone, Debug, Serialize)]
+pub struct TopicLine {
+    pub topic_id: u64,
+    pub name: String,
+    /// `None` while the topic has fewer than 5 answers (shown as "not measured", never 0%).
+    pub percent: Option<u32>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct OpenRound {
+    pub round_id: u64,
+    pub answered: usize,
+    pub total: usize,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Today {
+    pub date: String,
+    pub rounds_done: i32,
+    pub goal: i16,
+    pub streak_days: u32,
+    pub done_today: bool,
+    pub due_reviews: usize,
+    pub weak_topics: Vec<TopicLine>,
+    pub building_now: Option<TopicLine>,
+    pub open_round: Option<OpenRound>,
+    pub has_questions: bool,
+}
+
+fn line(history: &History, m: &TopicMastery) -> TopicLine {
+    TopicLine {
+        topic_id: m.topic_id,
+        name: history.topic_name(m.topic_id),
+        percent: m.percent(),
+    }
+}
+
+pub async fn today_summary(user_id: u64) -> laravel::Result<Today> {
+    let history = history(user_id).await?;
+    let mastery = history.mastery();
+    let day = today();
+    let today_day = today_day();
+
+    let progress = DailyProgress::query()
+        .filter(DailyProgress::user_id.eq(user_id))
+        .get()
+        .await?;
+    let rounds_done = progress.iter().find(|p| p.date == day).map_or(0, |p| p.rounds_done);
+    let active: Vec<Day> = progress
+        .iter()
+        .filter(|p| p.rounds_done > 0)
+        .map(|p| day_of(p.date))
+        .collect();
+    let streak = streak::compute(&active, today_day);
+
+    let goal = Setting::query()
+        .filter(Setting::user_id.eq(user_id))
+        .first()
+        .await?
+        .map_or(DEFAULT_GOAL, |s| s.daily_goal_rounds);
+
+    let open = Round::query()
+        .filter(Round::user_id.eq(user_id))
+        .filter(Round::mode.eq(RoundMode::Round))
+        .filter(Round::completed_at.is_null())
+        .first()
+        .await?;
+    let open_round = match open {
+        Some(round) => {
+            let (answered, total) = counts(round.id).await?;
+            Some(OpenRound {
+                round_id: round.id,
+                answered,
+                total,
+            })
+        }
+        None => None,
+    };
+
+    let weak_topics = mastery::weakest_first(&mastery)
+        .into_iter()
+        .take(3)
+        .map(|m| line(&history, m))
+        .collect();
+    let building_now = mastery::building_now(&mastery)
+        .and_then(|id| mastery.iter().find(|m| m.topic_id == id))
+        .map(|m| line(&history, m));
+
+    Ok(Today {
+        date: date_text(today_day),
+        rounds_done,
+        goal,
+        streak_days: streak.days,
+        done_today: streak.done_today,
+        due_reviews: due_items(user_id, today_day).await?.len(),
+        weak_topics,
+        building_now,
+        open_round,
+        has_questions: Question::query().filter(Question::approved()).exists().await?,
+    })
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct DueItem {
+    pub question_id: u64,
+    pub topic: String,
+    pub stem: String,
+    pub step: i16,
+    pub due_date: String,
+}
+
+/// The review items due today or earlier. Questions only: no options, no answers.
+pub async fn due_reviews(user_id: u64) -> laravel::Result<Vec<DueItem>> {
+    let items = due_items(user_id, today_day()).await?;
+    let ids: Vec<u64> = items.iter().map(|i| i.question_id).collect();
+    let questions: HashMap<u64, Question> = Question::query()
+        .filter(Question::id.is_in(ids))
+        .filter(Question::approved())
+        .get()
+        .await?
+        .into_iter()
+        .map(|q| (q.id, q))
+        .collect();
+    let topics: HashMap<u64, String> = Topic::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|t| (t.id, t.name))
+        .collect();
+    Ok(items
+        .iter()
+        .filter_map(|i| {
+            let q = questions.get(&i.question_id)?;
+            Some(DueItem {
+                question_id: q.id,
+                topic: topics.get(&q.topic_id).cloned().unwrap_or_default(),
+                stem: q.stem.clone(),
+                step: i.step,
+                due_date: date_text(Day::from_unix_seconds(i.due_at.as_second())),
+            })
+        })
+        .collect())
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct TowerTopic {
+    pub topic_id: u64,
+    pub name: String,
+    /// `not_measured` | `measured` | `locked_in`
+    pub status: &'static str,
+    pub percent: Option<u32>,
+    pub attempts: usize,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Week {
+    pub first_date: String,
+    pub last_date: String,
+    pub attempts: usize,
+    /// `None` for a week without answers (a gap, not 0%).
+    pub percent: Option<u32>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Tower {
+    pub topics: Vec<TowerTopic>,
+    pub building_now: Option<u64>,
+    pub locked_in: usize,
+    pub weeks: Vec<Week>,
+}
+
+pub async fn tower(user_id: u64) -> laravel::Result<Tower> {
+    let history = history(user_id).await?;
+    let mastery = history.mastery();
+
+    let topics: Vec<TowerTopic> = mastery
+        .iter()
+        .map(|m| TowerTopic {
+            topic_id: m.topic_id,
+            name: history.topic_name(m.topic_id),
+            status: match m.status {
+                Status::NotMeasured => "not_measured",
+                Status::Measured => "measured",
+                Status::LockedIn => "locked_in",
+            },
+            percent: m.percent(),
+            attempts: m.total_attempts,
+        })
+        .collect();
+
+    let attempts: Vec<TrendAttempt> = history
+        .attempts
+        .iter()
+        .map(|a| TrendAttempt {
+            at: a.answered_at.as_second(),
+            correct: a.is_correct,
+        })
+        .collect();
+    let weeks = trend::last_weeks(&attempts, today_day())
+        .into_iter()
+        .map(|w| Week {
+            first_date: date_text(w.first_day),
+            last_date: date_text(w.last_day),
+            attempts: w.attempts,
+            percent: w.percent(),
+        })
+        .collect();
+
+    Ok(Tower {
+        locked_in: mastery.iter().filter(|m| m.status == Status::LockedIn).count(),
+        building_now: mastery::building_now(&mastery),
+        topics,
+        weeks,
+    })
+}

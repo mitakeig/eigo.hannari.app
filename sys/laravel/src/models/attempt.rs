@@ -24,6 +24,8 @@ pub struct Attempt {
     pub mode: AttemptMode,
     pub answered_at: Timestamp,
     pub ms_taken: Option<i32>,
+    /// The round this answer belongs to (one answer per question in a round).
+    pub round_id: Option<u64>,
     #[belongs_to]
     pub user: BelongsTo<User>,
     #[belongs_to]

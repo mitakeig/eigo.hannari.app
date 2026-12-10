@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::admin::{import, questions};
-use crate::http::handlers::{auth, home};
+use crate::http::handlers::{api, auth, home};
 use crate::http::middleware::require_role;
 use crate::models::Role;
 
@@ -19,6 +19,16 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/", home::show);
         route.post("/logout", auth::logout);
+
+        // The student's JSON API (the admin gets 404: it studies nothing).
+        route.middleware(require_role(Role::Student)).group(|route| {
+            route.get("/api/today", api::today);
+            route.post("/api/rounds", api::start_round);
+            route.post("/api/attempts", api::answer);
+            route.get("/api/review/due", api::review_due);
+            route.post("/api/diagnostic", api::start_diagnostic);
+            route.get("/api/tower", api::tower);
+        });
 
         // Admin only (404 for everyone else).
         route.middleware(require_role(Role::Admin)).group(|route| {

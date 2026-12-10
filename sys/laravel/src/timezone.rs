@@ -19,6 +19,21 @@ pub fn today() -> Date {
     tokyo_date(&laravel::now().timestamp())
 }
 
+/// The learning module's day number for a calendar date.
+pub fn day_of(date: Date) -> crate::learning::Day {
+    let start = date
+        .at(0, 0, 0, 0)
+        .in_tz(APP_TIMEZONE)
+        .expect("Asia/Tokyo is in the bundled IANA database")
+        .timestamp();
+    crate::learning::Day::from_unix_seconds(start.as_second())
+}
+
+/// Today as a learning day (uses `laravel::now()`).
+pub fn today_day() -> crate::learning::Day {
+    crate::learning::Day::from_unix_seconds(laravel::now().timestamp().as_second())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

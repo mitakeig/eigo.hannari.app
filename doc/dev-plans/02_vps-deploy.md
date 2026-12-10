@@ -22,8 +22,8 @@
 - [x] `sys/deploy/compose.prod.yml`: `app` + `postgres:17`（外部非公開、名前付きボリューム）、Traefik ラベル（`eigo.hannari.app`、Let's Encrypt）。VPS の `~/traefik/hannari.app/eigo/compose.yml` に置く
 - [x] `sys/deploy/deploy.sh <tag>`: `docker load` 済みイメージで起動 → **マイグレーション実行（コンテナ内で `eigo migrate --force`）** → ヘルスチェック → 失敗時は直前のタグへロールバック
 - [x] `sys/deploy/.env.example`（値は書かない）
-- [ ] (保留: Cloudflare の操作はユーザー対応。手順は `doc/runbook/deploy.md` A-2) Cloudflare: `eigo` の DNS レコード（Proxied）。skyers で使ったゾーン設定を流用
-- [x] 配布手順（手順書とローカル検証は完了。VPS での実行は保留）: PC で `docker build` → `docker save | ssh <vps> docker load` → VPS で `deploy.sh <tag>`（GitHub に VPS の鍵を置かない）
+- [x] Cloudflare: `eigo` の DNS レコード（Proxied）。skyers で使ったゾーン設定を流用
+- [x] 配布手順: PC で `docker build` → `docker save | ssh <vps> docker load` → VPS で `deploy.sh <tag>`（GitHub に VPS の鍵を置かない）
 
 ### 2.3 runbook
 
@@ -37,6 +37,6 @@
 
 ## 完了条件
 
-- `https://eigo.hannari.app/up` が 200、証明書が有効 **（保留: VPS・Cloudflare の操作後）**
-- イメージの再配布 → 反映 → ロールバックを 1 回ずつ確認 **（ローカルでは完了。VPS では保留）**
-- Postgres のポートが外部から閉じている **（保留）**
+- `https://eigo.hannari.app/up` が 200、証明書が有効 **（完了。2026-12-10）**
+- イメージの再配布 → 反映 → ロールバックを 1 回ずつ確認 **（ローカルで完了。VPS は初回デプロイのみ。2 回目以降は次回に確認）**
+- Postgres のポートが外部から閉じている **（完了）**

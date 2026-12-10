@@ -17,7 +17,11 @@ pub enum Role {
 pub struct User {
     pub id: u64,
     pub name: String,
-    pub email: String,
+    /// Sign-in name (`#[auth(username)]`). Not an email address: no real address is stored.
+    #[auth(username)]
+    pub login_name: String,
+    /// Unused by the app; kept because the framework's `users` table has it.
+    pub email: Option<String>,
     #[default]
     pub role: Role,
     pub email_verified_at: Option<Timestamp>,
@@ -36,7 +40,7 @@ impl UserFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<User> {
         create!(User {
             name: fake.name(),
-            email: fake.unique().email(),
+            login_name: fake.unique().user_name(),
             email_verified_at: laravel::now(),
             password: "password",
         })

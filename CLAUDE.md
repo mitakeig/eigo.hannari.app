@@ -91,7 +91,8 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 - The student sees **only her own** data. APIs never take a user ID from the path, query or body; they use the session's user.
 - `/admin/*` is admin only. IDs outside the user's permission return 404.
 - Correct answers are never sent to the client before the answer is recorded. Students never receive `draft` or `retired` questions.
-- Every new route must be added to the authorization-matrix test (Step 05).
+- Every new route must be added to the authorization-matrix test `tests/authorization_matrix.rs` (a route missing from it fails the test).
+- Sign-in uses `users.login_name` (no real email addresses are stored). Routes live in `routes/web.rs` only; JSON endpoints go under `/api` there (the framework's `api` group has no session).
 
 ## Learning rules (spec §6; implemented in `src/learning/`)
 
@@ -113,7 +114,7 @@ The repo root holds only `doc/`, `sys/`, `CLAUDE.md`, `.gitignore` and `.github/
 | Path | Contents |
 | --- | --- |
 | `doc/` | Spec (local only), draft screens, dev plans, dev results (local only), runbooks (local only) |
-| `sys/laravel/src/` | Laravel Rust app: `app.rs`, `routes/{web,api}.rs`, `http/handlers/`, `actions/`, `models/`, `jobs/`, `config/`, plus `learning/` (own module, pure Rust) |
+| `sys/laravel/src/` | Laravel Rust app: `app.rs`, `routes/web.rs` (no `api.rs`: the `api` group has no session; JSON goes under `/api` in `web.rs`), `policies/`, `http/handlers/`, `actions/`, `models/`, `jobs/`, `config/`, plus `learning/` (own module, pure Rust) |
 | `sys/laravel/resources/js/pages/` | Inertia pages (Home, Question, Tower, Review, Settings, Admin) |
 | `sys/laravel/resources/views/` | Server-side templates |
 | `sys/laravel/database/` | `migrations/` (Rust schema builder, forward-only), `seeders/`, `schema/` |

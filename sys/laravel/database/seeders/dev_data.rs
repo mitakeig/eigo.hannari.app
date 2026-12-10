@@ -198,7 +198,7 @@ pub async fn dev_data() -> laravel::Result<()> {
     super::topics().await?;
 
     if User::query()
-        .filter(User::email.eq("student@example.test"))
+        .filter(User::login_name.eq("demo-student"))
         .exists()
         .await?
     {
@@ -207,14 +207,14 @@ pub async fn dev_data() -> laravel::Result<()> {
 
     let student = create!(User {
         name: "Demo Student",
-        email: "student@example.test",
+        login_name: "demo-student",
         role: Role::Student,
         password: "password",
     })
     .await?;
     create!(User {
         name: "Demo Admin",
-        email: "admin@example.test",
+        login_name: "demo-admin",
         role: Role::Admin,
         password: "password",
     })

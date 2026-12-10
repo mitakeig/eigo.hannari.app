@@ -18,7 +18,7 @@ async fn topic() -> u64 {
 async fn user(role: Role) -> u64 {
     create!(User {
         name: "Test",
-        email: format!("user{}@example.test", NEXT.fetch_add(1, Ordering::Relaxed)),
+        login_name: format!("user{}", NEXT.fetch_add(1, Ordering::Relaxed)),
         role,
         password: "password",
     })
@@ -196,10 +196,9 @@ async fn a_new_open_review_item_is_allowed_after_the_old_one_graduated(_app: App
 
 #[laravel::test]
 async fn a_user_role_other_than_student_or_admin_is_rejected(_app: Application) {
-    let result =
-        db::query!("INSERT INTO users (name, email, password, role) VALUES ('x', 'x@example.test', 'x', 'teacher')")
-            .statement()
-            .await;
+    let result = db::query!("INSERT INTO users (name, login_name, password, role) VALUES ('x', 'x', 'x', 'teacher')")
+        .statement()
+        .await;
     assert!(result.is_err());
 }
 

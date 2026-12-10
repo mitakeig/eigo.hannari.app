@@ -1,1 +1,3 @@
-pub mod welcome;
+pub mod admin;
+pub mod auth;
+pub mod home;

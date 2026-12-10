@@ -1,0 +1,98 @@
+{
+    "batch": "sample-batch-1",
+    "level": "Eiken Pre-2",
+    "status": "draft-needs-review",
+    "questions": [
+        {
+            "id": "q1",
+            "topic": "Passive voice",
+            "theme": "Awards",
+            "stem": "Congratulations! Our favorite group ____ named Artist of the Year last night!",
+            "options": ["was", "were", "is", "has"],
+            "answer": 0,
+            "explanation": "Passive voice, past tense. 'Group' is singular and 'last night' is past, so: 'was named'.",
+            "source_url": "https://example.com/news/awards"
+        },
+        {
+            "id": "q2",
+            "topic": "Present perfect",
+            "theme": "Tour",
+            "stem": "The singer ____ performed in six countries so far this year.",
+            "options": ["is", "has", "have", "was"],
+            "answer": 1,
+            "explanation": "Present perfect: has + past participle. 'So far this year' links the past to now."
+        },
+        {
+            "id": "q3",
+            "topic": "Gerunds",
+            "theme": "Practice",
+            "stem": "The dancers kept ____ the same step until it was perfect.",
+            "options": ["practice", "to practice", "practicing", "practiced"],
+            "answer": 2,
+            "explanation": "'Keep' is followed by a gerund (-ing)."
+        },
+        {
+            "id": "q4",
+            "topic": "Infinitives",
+            "theme": "Fans",
+            "stem": "Many fans stood in line early ____ good seats.",
+            "options": ["get", "getting", "to get", "got"],
+            "answer": 2,
+            "explanation": "To + base form shows purpose."
+        },
+        {
+            "id": "q5",
+            "topic": "Relative clauses",
+            "theme": "Songs",
+            "stem": "This is the song ____ made the group famous.",
+            "options": ["who", "which", "where", "whose"],
+            "answer": 1,
+            "explanation": "'Which' is the subject relative pronoun for a thing."
+        },
+        {
+            "id": "q6",
+            "topic": "Conditionals",
+            "theme": "Weather",
+            "stem": "If it rains on the day of the concert, they ____ the show indoors.",
+            "options": ["will move", "moved", "would have moved", "moving"],
+            "answer": 0,
+            "explanation": "Real condition: if + present simple, will + base form."
+        },
+        {
+            "id": "q7",
+            "topic": "Comparatives and superlatives",
+            "theme": "Albums",
+            "stem": "Their new album is ____ than the last one.",
+            "options": ["good", "best", "better", "more good"],
+            "answer": 2,
+            "explanation": "'Good' has an irregular comparative: better."
+        },
+        {
+            "id": "q8",
+            "topic": "Modal verbs",
+            "theme": "Rules",
+            "stem": "Fans ____ take photos during the performance. It is not allowed.",
+            "options": ["must", "may", "must not", "can"],
+            "answer": 2,
+            "explanation": "'Must not' means something is forbidden."
+        },
+        {
+            "id": "q9",
+            "topic": "Reported speech",
+            "theme": "Interview",
+            "stem": "The singer said, 'I love my fans.' → The singer said that she ____ her fans.",
+            "options": ["loves", "loved", "love", "is loving"],
+            "answer": 1,
+            "explanation": "In reported speech the verb moves back one tense: love → loved."
+        },
+        {
+            "id": "q10",
+            "topic": "Prepositions",
+            "theme": "Schedule",
+            "stem": "The group will arrive ____ Friday morning.",
+            "options": ["in", "at", "on", "to"],
+            "answer": 2,
+            "explanation": "Use 'on' with a day of the week."
+        }
+    ]
+}

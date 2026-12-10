@@ -1,4 +1,4 @@
-//! `src/learning/` is pure: no framework, no database, no clock, no randomness of its own.
+//! `src/learning/` and `src/content/` are pure: no framework, no database, no clock, no randomness of its own.
 //! (Comments may mention these words; code may not.)
 
 use std::fs;
@@ -15,26 +15,31 @@ fn the_learning_module_does_not_depend_on_the_framework_database_or_clock() {
         "chrono",
         "jiff",
     ];
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src/learning");
     let mut checked = 0;
-    for entry in fs::read_dir(dir).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|e| e != "rs") {
-            continue;
-        }
-        checked += 1;
-        let source = fs::read_to_string(&path).unwrap();
-        for (n, line) in source.lines().enumerate() {
-            let code = line.split("//").next().unwrap_or("");
-            for word in forbidden {
-                assert!(
-                    !code.contains(word),
-                    "{}:{} uses `{word}`: {line}",
-                    path.display(),
-                    n + 1
-                );
+    for module in ["learning", "content"] {
+        let dir = format!("{}/src/{module}", env!("CARGO_MANIFEST_DIR"));
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            checked += 1;
+            let source = fs::read_to_string(&path).unwrap();
+            for (n, line) in source.lines().enumerate() {
+                let code = line.split("//").next().unwrap_or("");
+                for word in forbidden {
+                    assert!(
+                        !code.contains(word),
+                        "{}:{} uses `{word}`: {line}",
+                        path.display(),
+                        n + 1
+                    );
+                }
             }
         }
     }
-    assert!(checked >= 6, "expected the learning module files, found {checked}");
+    assert!(
+        checked >= 10,
+        "expected the learning and content module files, found {checked}"
+    );
 }

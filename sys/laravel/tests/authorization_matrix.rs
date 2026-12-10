@@ -20,8 +20,12 @@ enum Expect {
     RedirectTo(&'static str),
     /// 404 (also used to hide a page's existence).
     NotFound,
-    /// 422 (validation) — a guest posting an empty login form.
+    /// A guest: sent to the login page (a browser) or answered 401 (a JSON client).
+    LoginRequired,
+    /// A rejected form: 422, or a redirect back with errors.
     Invalid,
+    /// Any redirect (an action that succeeded and sends the browser on).
+    Redirect,
 }
 
 struct Row {
@@ -34,61 +38,42 @@ struct Row {
 
 use Expect::*;
 
+const fn row(method: &'static str, uri: &'static str, guest: Expect, student: Expect, admin: Expect) -> Row {
+    Row {
+        method,
+        uri,
+        guest,
+        student,
+        admin,
+    }
+}
+
+const LOGIN: Expect = LoginRequired;
+
+#[rustfmt::skip]
 const MATRIX: &[Row] = &[
     // Health check: public by design (used by Docker and the deploy script). No data.
-    Row {
-        method: "GET",
-        uri: "/up",
-        guest: Ok,
-        student: Ok,
-        admin: Ok,
-    },
+    row("GET", "/up", Ok, Ok, Ok),
     // Sign in: guests only.
-    Row {
-        method: "GET",
-        uri: "/login",
-        guest: Ok,
-        student: RedirectTo("/"),
-        admin: RedirectTo("/"),
-    },
-    Row {
-        method: "POST",
-        uri: "/login",
-        guest: Invalid,
-        student: RedirectTo("/"),
-        admin: RedirectTo("/"),
-    },
+    row("GET", "/login", Ok, RedirectTo("/"), RedirectTo("/")),
+    row("POST", "/login", Invalid, RedirectTo("/"), RedirectTo("/")),
     // Home and sign out: any signed-in user.
-    Row {
-        method: "GET",
-        uri: "/",
-        guest: RedirectTo("/login"),
-        student: Ok,
-        admin: Ok,
-    },
-    Row {
-        method: "POST",
-        uri: "/logout",
-        guest: RedirectTo("/login"),
-        student: RedirectTo("/login"),
-        admin: RedirectTo("/login"),
-    },
+    row("GET", "/", LOGIN, Ok, Ok),
+    row("POST", "/logout", LOGIN, RedirectTo("/login"), RedirectTo("/login")),
     // Admin area: admin only; the student gets a 404 so the page's existence is not revealed.
-    Row {
-        method: "GET",
-        uri: "/admin",
-        guest: RedirectTo("/login"),
-        student: NotFound,
-        admin: Ok,
-    },
+    row("GET", "/admin", LOGIN, NotFound, Ok),
+    row("GET", "/admin/import", LOGIN, NotFound, Ok),
+    row("POST", "/admin/import/preview", LOGIN, NotFound, Invalid),
+    row("POST", "/admin/import/commit", LOGIN, NotFound, Invalid),
+    row("GET", "/admin/questions/{question}", LOGIN, NotFound, Ok),
+    row("PUT", "/admin/questions/{question}", LOGIN, NotFound, Invalid),
+    row("POST", "/admin/questions/{question}/approve", LOGIN, NotFound, Invalid),
+    row("POST", "/admin/questions/{question}/retire", LOGIN, NotFound, Redirect),
+    row("POST", "/admin/questions/{question}/replace", LOGIN, NotFound, Redirect),
+    row("POST", "/admin/questions/approve", LOGIN, NotFound, Invalid),
+    row("POST", "/admin/batches/approve", LOGIN, NotFound, Invalid),
     // Anything else.
-    Row {
-        method: "GET",
-        uri: "/{fallback}",
-        guest: NotFound,
-        student: NotFound,
-        admin: NotFound,
-    },
+    row("GET", "/{fallback}", NotFound, NotFound, NotFound),
 ];
 
 /// Routes the framework itself registers. Each is named here so a change is noticed.
@@ -98,23 +83,50 @@ const FRAMEWORK_ROUTES: &[(&str, &str)] = &[
     ("GET|POST|HEAD", "/_workflow/resume"),
 ];
 
+/// Creates a draft question so that `{question}` routes have a real row to point at.
+async fn a_question_id() -> u64 {
+    use app::models::{Question, QuestionStatus, Topic};
+    use laravel::model::create;
+    let name = format!(
+        "topic-{}",
+        NEXT_TOPIC.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    );
+    let topic = create!(Topic { name }).await.unwrap();
+    create!(Question {
+        topic_id: topic.id,
+        level: "Eiken Pre-2",
+        stem: "We ____ home.",
+        options: laravel::db::Json(vec!["a".to_string(), "b".into(), "c".into(), "d".into()]),
+        answer_index: 0i16,
+        explanation: "e",
+        status: QuestionStatus::Draft,
+    })
+    .await
+    .unwrap()
+    .id
+}
+
+static NEXT_TOPIC: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
 async fn request(app: &Application, row: &Row, who: Option<&app::models::User>) -> laravel::testing::TestResponse {
-    let uri = if row.uri == "/{fallback}" {
-        "/no-such-page"
+    let mut uri = if row.uri == "/{fallback}" {
+        "/no-such-page".to_string()
     } else {
-        row.uri
+        row.uri.to_string()
     };
-    let uri = uri.to_string();
+    if uri.contains("{question}") {
+        // A fresh question per request, so one row's action (retire, replace) can't affect the next.
+        uri = uri.replace("{question}", &a_question_id().await.to_string());
+    }
+    // Empty bodies: a valid request would change data, and the matrix only asks who is let in.
+    let empty = serde_json::json!({});
     match (row.method, who) {
         ("GET", None) => app.get(uri).await,
         ("GET", Some(user)) => app.get(uri).acting_as(user).await,
-        ("POST", None) => app.post(uri).form([("login_name", ""), ("password", "")]).await,
-        ("POST", Some(user)) => {
-            app.post(uri)
-                .form([("login_name", ""), ("password", "")])
-                .acting_as(user)
-                .await
-        }
+        ("POST", None) => app.post(uri).json(&empty).await,
+        ("POST", Some(user)) => app.post(uri).json(&empty).acting_as(user).await,
+        ("PUT", None) => app.put(uri).json(&empty).await,
+        ("PUT", Some(user)) => app.put(uri).json(&empty).acting_as(user).await,
         (method, _) => panic!("add {method} to the matrix runner"),
     }
 }
@@ -129,6 +141,14 @@ fn check(response: &laravel::testing::TestResponse, expect: Expect, what: &str) 
         }
         NotFound => {
             response.assert_not_found();
+        }
+        LoginRequired => {
+            if response.status().as_u16() != 401 {
+                response.assert_redirect_to("/login");
+            }
+        }
+        Redirect => {
+            response.assert_redirect();
         }
         Invalid => {
             // A failed validation sends the browser back with errors (302) or answers 422 to JSON.

@@ -1,7 +1,8 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, home};
+use crate::http::handlers::admin::{import, questions};
+use crate::http::handlers::{auth, home};
 use crate::http::middleware::require_role;
 use crate::models::Role;
 
@@ -21,7 +22,17 @@ pub fn routes(route: &mut Router) {
 
         // Admin only (404 for everyone else).
         route.middleware(require_role(Role::Admin)).group(|route| {
-            route.get("/admin", admin::index);
+            route.get("/admin", questions::index);
+            route.get("/admin/import", import::show);
+            route.post("/admin/import/preview", import::preview);
+            route.post("/admin/import/commit", import::commit);
+            route.get("/admin/questions/{question}", questions::edit);
+            route.put("/admin/questions/{question}", questions::update);
+            route.post("/admin/questions/{question}/approve", questions::approve);
+            route.post("/admin/questions/{question}/retire", questions::retire);
+            route.post("/admin/questions/{question}/replace", questions::replace);
+            route.post("/admin/questions/approve", questions::bulk_approve);
+            route.post("/admin/batches/approve", questions::batch_approve);
         });
     });
 

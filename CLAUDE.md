@@ -114,7 +114,7 @@ The repo root holds only `doc/`, `sys/`, `CLAUDE.md`, `.gitignore` and `.github/
 | Path | Contents |
 | --- | --- |
 | `doc/` | Spec (local only), draft screens, dev plans, dev results (local only), runbooks (local only) |
-| `sys/laravel/src/` | Laravel Rust app: `app.rs`, `routes/web.rs` (no `api.rs`: the `api` group has no session; JSON goes under `/api` in `web.rs`), `policies/`, `http/handlers/`, `actions/`, `models/`, `jobs/`, `config/`, plus `learning/` (own module, pure Rust) |
+| `sys/laravel/src/` | Laravel Rust app: `app.rs`, `routes/web.rs` (no `api.rs`: the `api` group has no session; JSON goes under `/api` in `web.rs`), `policies/`, `http/handlers/`, `actions/`, `models/`, `jobs/`, `config/`, plus `learning/` and `content/` (own modules, pure Rust) and `actions/` (DB glue for import/review) |
 | `sys/laravel/resources/js/pages/` | Inertia pages (Home, Question, Tower, Review, Settings, Admin) |
 | `sys/laravel/resources/views/` | Server-side templates |
 | `sys/laravel/database/` | `migrations/` (Rust schema builder, forward-only), `seeders/`, `schema/` |

@@ -78,7 +78,8 @@ async fn home_shows_todays_summary_to_the_student_and_a_link_page_to_the_admin(a
         .acting_as(&admin().await)
         .await
         .assert_inertia()
-        .component("admin/Home");
+        .component("admin/Home")
+        .equals("role", "admin");
 }
 
 #[laravel::test]

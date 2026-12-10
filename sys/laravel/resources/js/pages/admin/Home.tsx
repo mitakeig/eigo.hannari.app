@@ -7,7 +7,7 @@ interface Props {
     role: 'student' | 'admin';
 }
 
-/** Placeholder until the real Home screen (Step 08). */
+/** The admin's landing page: links into the admin area. */
 export default function Home({ name, role }: Props) {
     return (
         <Shell>
@@ -15,11 +15,15 @@ export default function Home({ name, role }: Props) {
             <h1 className="mt-10 text-2xl font-bold">Hello, {name}</h1>
             <p className="mt-2 text-muted">You are signed in as {role}.</p>
 
-            {role === 'admin' && (
-                <Link href="/admin" className="mt-6 inline-flex min-h-12 items-center text-brand underline">
-                    Admin
+            {/* Only admins reach this page, so the links never depend on the role prop. */}
+            <nav aria-label="Admin" className="mt-6 flex flex-col items-start">
+                <Link href="/admin" className="inline-flex min-h-12 items-center text-brand underline">
+                    Questions
                 </Link>
-            )}
+                <Link href="/admin/import" className="inline-flex min-h-12 items-center text-brand underline">
+                    Import questions
+                </Link>
+            </nav>
 
             <button
                 type="button"

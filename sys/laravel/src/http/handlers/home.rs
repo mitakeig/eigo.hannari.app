@@ -9,7 +9,10 @@ use crate::models::{Role, User};
 #[laravel::auth::page(home)]
 pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
     if user.role == Role::Admin {
-        return Ok(inertia::render("admin/Home", props! { "name" => &user.name }));
+        return Ok(inertia::render(
+            "admin/Home",
+            props! { "name" => &user.name, "role" => "admin" },
+        ));
     }
     let today = rounds::today_summary(user.id).await?;
     Ok(inertia::render("Home", props! { "today" => &today }))

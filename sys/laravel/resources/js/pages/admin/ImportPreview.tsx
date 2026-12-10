@@ -45,14 +45,14 @@ export default function ImportPreview({
     return (
         <AdminShell title="Import preview">
             <Head title="Import preview" />
-            <p className="mb-4 rounded-lg border border-[#DDE1EC] bg-white px-4 py-3 text-sm">
+            <p className="mb-4 rounded-lg border border-line bg-white px-4 py-3 text-sm">
                 Nothing has been saved yet. Batch: <strong>{preview.batch ?? '(missing)'}</strong> · {preview.total}{' '}
                 valid question(s) · {preview.new_count} new · {preview.unchanged_count} already saved and unchanged.
             </p>
 
             {preview.issues.length > 0 && (
-                <section aria-labelledby="issues" className="mb-6 rounded-lg border border-[#B8125F] bg-white p-4">
-                    <h2 id="issues" className="mb-2 font-semibold text-[#B8125F]">
+                <section aria-labelledby="issues" className="mb-6 rounded-lg border border-pink-ink bg-white p-4">
+                    <h2 id="issues" className="mb-2 font-semibold text-pink-ink">
                         Errors ({preview.issues.length}) — fix the file; it cannot be imported
                     </h2>
                     <ul className="list-disc pl-5 text-sm">
@@ -66,7 +66,7 @@ export default function ImportPreview({
             )}
 
             {preview.warnings.length > 0 && (
-                <section aria-labelledby="warnings" className="mb-6 rounded-lg border border-[#DDE1EC] bg-white p-4">
+                <section aria-labelledby="warnings" className="mb-6 rounded-lg border border-line bg-white p-4">
                     <h2 id="warnings" className="mb-2 font-semibold">
                         Warnings ({preview.warnings.length}) — check these by eye; they do not block the import
                     </h2>
@@ -96,7 +96,7 @@ export default function ImportPreview({
             )}
 
             {preview.existing_changes.length > 0 && (
-                <section aria-labelledby="existing" className="mb-6 rounded-lg border border-[#DDE1EC] bg-white p-4">
+                <section aria-labelledby="existing" className="mb-6 rounded-lg border border-line bg-white p-4">
                     <h2 id="existing" className="mb-2 font-semibold">
                         Already saved, but the file differs ({preview.existing_changes.length})
                     </h2>
@@ -131,7 +131,7 @@ export default function ImportPreview({
             )}
 
             {errors?.json && (
-                <p role="alert" className="mb-3 text-sm text-[#B8125F]">
+                <p role="alert" className="mb-3 text-sm text-pink-ink">
                     {errors.json}
                 </p>
             )}

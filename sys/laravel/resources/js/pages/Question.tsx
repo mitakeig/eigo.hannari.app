@@ -105,7 +105,7 @@ export default function Question() {
     if (phase === 'loading') {
         return (
             <Page>
-                <p role="status" className="mt-24 text-center text-[#55607A]">
+                <p role="status" className="mt-24 text-center text-muted">
                     Getting your round ready…
                 </p>
             </Page>
@@ -120,7 +120,7 @@ export default function Question() {
                     </p>
                     <Link
                         href="/"
-                        className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-[#2B4EFF] px-6 font-semibold text-white"
+                        className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-brand px-6 font-semibold text-white"
                     >
                         Back to Home
                     </Link>
@@ -138,7 +138,7 @@ export default function Question() {
                     {correct} of {round.total} correct
                 </p>
                 {today && (
-                    <p className="mt-3 text-[#55607A]">
+                    <p className="mt-3 text-muted">
                         Today: {today.rounds_done}/{today.goal} rounds
                         {left !== null && left > 0 ? ` · ${left} to go` : ' · goal reached'}
                         {today.streak_days > 0 ? ` · ${today.streak_days}-day streak` : ''}
@@ -147,13 +147,13 @@ export default function Question() {
                 <div className="mt-8 flex flex-col gap-3">
                     <Link
                         href="/"
-                        className="flex min-h-14 items-center justify-center rounded-2xl bg-[#2B4EFF] text-lg font-semibold text-white"
+                        className="flex min-h-14 items-center justify-center rounded-2xl bg-brand text-lg font-semibold text-white"
                     >
                         Back to Home
                     </Link>
                     <Link
                         href="/tower"
-                        className="flex min-h-14 items-center justify-center rounded-2xl border border-[#DDE1EC] bg-white text-lg font-semibold"
+                        className="flex min-h-14 items-center justify-center rounded-2xl border border-line bg-white text-lg font-semibold"
                     >
                         See your tower
                     </Link>
@@ -190,22 +190,22 @@ export default function Question() {
                     {round.questions.map((q, i) => (
                         <span
                             key={q.id}
-                            className={`h-2.5 flex-1 rounded-full ${i < filled ? 'bg-[#2B4EFF]' : 'bg-[#C9CDDD]'}`}
+                            className={`h-2.5 flex-1 rounded-full ${i < filled ? 'bg-brand' : 'bg-[#C9CDDD]'}`}
                         />
                     ))}
                 </div>
-                <span className="text-[#55607A]">
+                <span className="text-muted">
                     {Math.min(index + 1, round.total)}/{round.total}
                 </span>
             </div>
 
             <p className="mt-5">
-                <span className="rounded-full bg-[#E6EAFB] px-4 py-2 font-semibold text-[#1F3FD1]">
+                <span className="rounded-full bg-brand-soft px-4 py-2 font-semibold text-[#1F3FD1]">
                     {question.topic}
                 </span>
             </p>
 
-            <h1 className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5 text-2xl leading-relaxed font-semibold">
+            <h1 className="mt-4 rounded-3xl border border-line bg-white p-5 text-2xl leading-relaxed font-semibold">
                 <span className="sr-only">Question {index + 1}. </span>
                 <Stem text={question.stem} />
             </h1>
@@ -215,9 +215,9 @@ export default function Question() {
                     const isRight = result && i === result.correct_index;
                     const isMine = chosen === i;
                     let style = 'border-[#C9CDDD] bg-white';
-                    if (phase === 'feedback' && isRight) style = 'border-[#1F3FD1] bg-[#E6EAFB]';
+                    if (phase === 'feedback' && isRight) style = 'border-[#1F3FD1] bg-brand-soft';
                     else if (phase === 'feedback' && isMine) style = 'border-[#8A6A00] bg-[#FFF6D6]';
-                    else if (sending && isMine) style = 'border-[#2B4EFF] bg-white';
+                    else if (sending && isMine) style = 'border-brand bg-white';
                     return (
                         <li key={option}>
                             <button
@@ -226,7 +226,7 @@ export default function Question() {
                                 onClick={() => void choose(i)}
                                 className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border-[3px] px-4 text-left text-xl ${style}`}
                             >
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#9AA1B8] text-base text-[#55607A]">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-muted text-base text-muted">
                                     {i + 1}
                                 </span>
                                 <span className="flex-1">{option}</span>
@@ -257,8 +257,15 @@ export default function Question() {
                 </div>
             )}
 
+            {/* Always mounted so screen readers announce the result when its text changes. */}
+            <p aria-live="polite" className="sr-only">
+                {phase === 'feedback' && result
+                    ? `${result.is_correct ? 'Correct.' : 'Incorrect.'} ${result.explanation}`
+                    : ''}
+            </p>
+
             {phase === 'feedback' && result && (
-                <section aria-live="polite" className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5">
+                <section className="mt-4 rounded-3xl border border-line bg-white p-5">
                     <h2 className="text-xl font-bold">
                         {result.is_correct ? '✓ Correct' : 'Incorrect — this one will come back soon'}
                     </h2>
@@ -277,7 +284,7 @@ export default function Question() {
                         ref={nextButton}
                         type="button"
                         onClick={next}
-                        className="mt-4 min-h-14 w-full rounded-2xl bg-[#2B4EFF] text-lg font-semibold text-white"
+                        className="mt-4 min-h-14 w-full rounded-2xl bg-brand text-lg font-semibold text-white"
                     >
                         {last ? 'Finish round' : 'Next'}
                     </button>
@@ -289,7 +296,7 @@ export default function Question() {
 
 function Page({ children }: { children: React.ReactNode }) {
     return (
-        <div className="min-h-screen bg-[#F5F6FA] text-[#12182B]">
+        <div className="min-h-screen bg-canvas text-ink">
             <Head title="Round" />
             <main className="mx-auto w-full max-w-[430px] px-5 py-5">{children}</main>
         </div>

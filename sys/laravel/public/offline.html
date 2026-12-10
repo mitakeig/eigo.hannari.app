@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="theme-color" content="#2B4EFF" />
+        <title>Connection needed</title>
+        <style>
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #f5f6fa;
+                color: #12182b;
+                font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+            }
+            main {
+                max-width: 360px;
+                margin: 24px;
+                padding: 28px 24px;
+                background: #fff;
+                border: 1px solid #dde1ec;
+                border-radius: 24px;
+            }
+            h1 {
+                margin: 0 0 12px;
+                font-size: 26px;
+            }
+            p {
+                margin: 0 0 12px;
+                font-size: 18px;
+                line-height: 1.5;
+            }
+            .sub {
+                color: #55607a;
+                font-size: 16px;
+            }
+            button {
+                min-height: 56px;
+                width: 100%;
+                border: 0;
+                border-radius: 16px;
+                background: #2b4eff;
+                color: #fff;
+                font-size: 18px;
+                font-weight: 600;
+            }
+            button:focus-visible {
+                outline: 3px solid #12182b;
+                outline-offset: 3px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Connection needed</h1>
+            <p>You are offline. Questions can only be answered while connected, so nothing was saved or lost.</p>
+            <p class="sub">接続が必要です。オフラインでは回答できません。つながってからもう一度ひらいてください。</p>
+            <button type="button" onclick="location.reload()">Try again</button>
+        </main>
+    </body>
+</html>

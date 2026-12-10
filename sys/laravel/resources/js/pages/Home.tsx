@@ -20,6 +20,7 @@ function Ring({ done, goal }: { done: number; goal: number }) {
                 strokeLinecap="round"
                 strokeDasharray={`${c * share} ${c}`}
                 transform="rotate(-90 42 42)"
+                className="transition-[stroke-dasharray] duration-700 ease-out motion-reduce:transition-none"
             />
             <text x="42" y="49" textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">
                 {done}/{goal}
@@ -37,7 +38,7 @@ export default function Home({ today }: { today: Today }) {
         <StudentShell active="home">
             <Head title="Home" />
             <header className="flex items-center justify-between">
-                <span className="text-2xl font-bold text-[#2B4EFF]">eigo</span>
+                <span className="text-2xl font-bold text-brand">eigo</span>
                 {today.streak_days > 0 && (
                     <span className="rounded-full bg-[#FFD3E3] px-4 py-2 text-sm font-semibold">
                         {today.streak_days}-day streak
@@ -46,13 +47,13 @@ export default function Home({ today }: { today: Today }) {
             </header>
 
             <h1 className="mt-5 text-3xl font-bold">Today’s build</h1>
-            <p className="mt-1 text-[#55607A]">
+            <p className="mt-1 text-muted">
                 {left > 0
                     ? `Round ${today.rounds_done + 1} of ${today.goal} · 5 questions · about 2 minutes`
                     : 'Goal reached. Extra rounds are a bonus.'}
             </p>
 
-            <section aria-label="Daily goal" className="mt-5 rounded-3xl bg-[#2B4EFF] p-5 text-white">
+            <section aria-label="Daily goal" className="mt-5 rounded-3xl bg-brand p-5 text-white">
                 <div className="flex items-center gap-4">
                     <Ring done={today.rounds_done} goal={today.goal} />
                     <div>
@@ -67,7 +68,7 @@ export default function Home({ today }: { today: Today }) {
                 {today.has_questions ? (
                     <Link
                         href="/round"
-                        className="mt-4 flex min-h-14 items-center justify-center rounded-2xl bg-white text-lg font-semibold text-[#12182B]"
+                        className="mt-4 flex min-h-14 items-center justify-center rounded-2xl bg-white text-lg font-semibold text-ink"
                     >
                         {resuming ? 'Continue round' : 'Start next round'}
                     </Link>
@@ -78,12 +79,12 @@ export default function Home({ today }: { today: Today }) {
                 )}
             </section>
 
-            <section aria-label="Weak spot" className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5">
+            <section aria-label="Weak spot" className="mt-4 rounded-3xl border border-line bg-white p-5">
                 {weak ? (
                     <>
                         <div className="flex items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm font-semibold tracking-wide text-[#55607A] uppercase">
+                                <p className="text-sm font-semibold tracking-wide text-muted uppercase">
                                     Weak spot · {weak.percent}%
                                 </p>
                                 <h2 className="text-xl font-bold">{weak.name}</h2>
@@ -91,7 +92,7 @@ export default function Home({ today }: { today: Today }) {
                             {!resuming && (
                                 <Link
                                     href={`/round?kind=drill&topic=${weak.topic_id}`}
-                                    className="flex min-h-11 items-center font-semibold text-[#2B4EFF]"
+                                    className="flex min-h-11 items-center font-semibold text-brand"
                                 >
                                     Drill →
                                 </Link>
@@ -109,22 +110,19 @@ export default function Home({ today }: { today: Today }) {
                         </div>
                     </>
                 ) : (
-                    <p className="text-[#55607A]">Finish a few rounds and your weak spots will show up here.</p>
+                    <p className="text-muted">Finish a few rounds and your weak spots will show up here.</p>
                 )}
             </section>
 
-            <section
-                aria-label="Boss round and review"
-                className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5"
-            >
+            <section aria-label="Boss round and review" className="mt-4 rounded-3xl border border-line bg-white p-5">
                 <div className="flex items-center justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold">Saturday boss round</h2>
-                        <p className="text-[#55607A]">Coming soon: a mini-exam built from your own mistakes.</p>
+                        <p className="text-muted">Coming soon: a mini-exam built from your own mistakes.</p>
                     </div>
                     <Link
                         href="/review"
-                        className="flex min-h-12 shrink-0 items-center rounded-xl border-2 border-[#2B4EFF] px-4 font-semibold text-[#2B4EFF]"
+                        className="flex min-h-12 shrink-0 items-center rounded-xl border-2 border-brand px-4 font-semibold text-brand"
                     >
                         {today.due_reviews} to review
                     </Link>
@@ -136,7 +134,7 @@ export default function Home({ today }: { today: Today }) {
                 className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#B9BED0] px-5"
             >
                 <span className="font-semibold">{today.target_level || 'Set your target level'} · grammar</span>
-                <span className="text-[#55607A]">{today.exam_date ? `Exam: ${today.exam_date}` : 'Add exam date'}</span>
+                <span className="text-muted">{today.exam_date ? `Exam: ${today.exam_date}` : 'Add exam date'}</span>
             </Link>
 
             <div className="mt-6 flex items-center justify-between text-sm">

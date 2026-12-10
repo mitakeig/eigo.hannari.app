@@ -58,7 +58,7 @@ export default function Tower({ tower }: { tower: TowerData }) {
         <StudentShell active="tower">
             <Head title="Tower" />
             <h1 className="text-3xl font-bold">Your tower</h1>
-            <p className="mt-1 text-[#55607A]">
+            <p className="mt-1 text-muted">
                 Each floor is a grammar topic. Reach {LOCK_PERCENT}% to lock it in. Locked in: {tower.locked_in} of{' '}
                 {tower.topics.length}.
             </p>
@@ -76,12 +76,12 @@ export default function Tower({ tower }: { tower: TowerData }) {
                     const isBuilding = t.topic_id === tower.building_now;
                     const style =
                         t.status === 'not_measured'
-                            ? 'border-2 border-dashed border-[#9AA1B8] text-[#55607A]'
+                            ? 'border-2 border-dashed border-muted text-muted'
                             : isBuilding
-                              ? 'border-2 border-[#B8125F] bg-[#FFD3E3]'
+                              ? 'border-2 border-pink-ink bg-[#FFD3E3]'
                               : t.status === 'locked_in'
-                                ? 'bg-[#2B4EFF] text-white'
-                                : 'border-2 border-[#2B4EFF] bg-[#E6EAFB]';
+                                ? 'bg-brand text-white'
+                                : 'border-2 border-brand bg-brand-soft';
                     return (
                         <li
                             key={t.topic_id}
@@ -99,24 +99,24 @@ export default function Tower({ tower }: { tower: TowerData }) {
                 })}
             </ol>
 
-            <section className="mt-5 rounded-3xl border border-[#DDE1EC] bg-white p-5" aria-label="Next floor">
+            <section className="mt-5 rounded-3xl border border-line bg-white p-5" aria-label="Next floor">
                 {building ? (
                     <div className="flex items-center justify-between gap-3">
                         <div>
-                            <p className="text-sm font-semibold tracking-wide text-[#55607A] uppercase">Next floor</p>
+                            <p className="text-sm font-semibold tracking-wide text-muted uppercase">Next floor</p>
                             <p className="text-lg font-semibold">
                                 {building.name}: {building.percent}% to {LOCK_PERCENT}%
                             </p>
                         </div>
                         <Link
                             href={`/round?kind=drill&topic=${building.topic_id}`}
-                            className="flex min-h-11 shrink-0 items-center font-semibold text-[#2B4EFF]"
+                            className="flex min-h-11 shrink-0 items-center font-semibold text-brand"
                         >
                             Drill →
                         </Link>
                     </div>
                 ) : (
-                    <p className="text-[#55607A]">
+                    <p className="text-muted">
                         {nothingYet
                             ? 'Answer at least 5 questions in a topic and its floor appears.'
                             : 'Every measured floor is locked in. Great work!'}
@@ -124,10 +124,7 @@ export default function Tower({ tower }: { tower: TowerData }) {
                 )}
             </section>
 
-            <section
-                className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5"
-                aria-label="Accuracy, last 4 weeks"
-            >
+            <section className="mt-4 rounded-3xl border border-line bg-white p-5" aria-label="Accuracy, last 4 weeks">
                 <div className="flex items-baseline justify-between gap-3">
                     <h2 className="font-semibold">Accuracy, last 4 weeks</h2>
                     {known.length > 0 && (
@@ -140,7 +137,7 @@ export default function Tower({ tower }: { tower: TowerData }) {
                 {known.length > 0 ? (
                     <Chart weeks={tower.weeks} />
                 ) : (
-                    <p className="mt-2 text-[#55607A]">Your first answers will start this line.</p>
+                    <p className="mt-2 text-muted">Your first answers will start this line.</p>
                 )}
             </section>
         </StudentShell>

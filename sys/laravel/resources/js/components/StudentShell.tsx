@@ -51,10 +51,10 @@ const TABS: { id: Tab; href: string; label: string; svg: ReactNode }[] = [
 export default function StudentShell({ active, children }: { active?: Tab; children: ReactNode }) {
     const { status } = usePage<{ status?: string | null }>().props;
     return (
-        <div className="min-h-screen bg-[#F5F6FA] text-[#12182B]">
+        <div className="min-h-screen bg-canvas text-ink">
             <main className="mx-auto w-full max-w-[430px] px-5 pt-6 pb-28">
                 {status && (
-                    <p role="status" className="mb-4 rounded-xl border border-[#2B4EFF] bg-[#E6EAFB] px-4 py-3 text-sm">
+                    <p role="status" className="mb-4 rounded-xl border border-brand bg-brand-soft px-4 py-3 text-sm">
                         {status}
                     </p>
                 )}
@@ -62,7 +62,7 @@ export default function StudentShell({ active, children }: { active?: Tab; child
             </main>
             <nav
                 aria-label="Main"
-                className="fixed inset-x-0 bottom-0 border-t border-[#DDE1EC] bg-white pb-[env(safe-area-inset-bottom)]"
+                className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
             >
                 <ul className="mx-auto grid max-w-[430px] grid-cols-3">
                     {TABS.map((tab) => (
@@ -71,7 +71,7 @@ export default function StudentShell({ active, children }: { active?: Tab; child
                                 href={tab.href}
                                 aria-current={active === tab.id ? 'page' : undefined}
                                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-semibold ${
-                                    active === tab.id ? 'text-[#2B4EFF]' : 'text-[#55607A]'
+                                    active === tab.id ? 'text-brand' : 'text-muted'
                                 }`}
                             >
                                 <svg {...icon}>{tab.svg}</svg>
@@ -97,7 +97,7 @@ export function Stem({ text }: { text: string }) {
                         <span
                             role="img"
                             aria-label="blank"
-                            className="mx-1 inline-block w-16 translate-y-[-0.15em] border-b-[3px] border-[#12182B]"
+                            className="mx-1 inline-block w-16 translate-y-[-0.15em] border-b-[3px] border-ink"
                         />
                     )}
                 </span>

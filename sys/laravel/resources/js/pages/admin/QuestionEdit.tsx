@@ -57,7 +57,7 @@ export default function QuestionEdit({
     }
     const error = (name: string) =>
         errors[name] && (
-            <p role="alert" className="mt-1 text-sm text-[#B8125F]">
+            <p role="alert" className="mt-1 text-sm text-pink-ink">
                 {errors[name]}
             </p>
         );
@@ -65,13 +65,13 @@ export default function QuestionEdit({
     return (
         <AdminShell title="Edit question">
             <Head title="Edit question" />
-            <p className="mb-4 text-sm text-[#55607A]">
+            <p className="mb-4 text-sm text-muted">
                 Status: <strong>{STATUS_LABEL[question.status]}</strong> · Batch {question.batch} · id{' '}
                 {question.external_id}
             </p>
 
             {locked && (
-                <p className="mb-4 rounded-lg border border-[#DDE1EC] bg-white px-4 py-3 text-sm">
+                <p className="mb-4 rounded-lg border border-line bg-white px-4 py-3 text-sm">
                     This question has been published, so its topic, sentence, choices and answer are locked: answers
                     were recorded against them. You can still fix the explanation, source and theme. To change the rest,
                     make a new version (the old one is retired and kept as history).
@@ -99,7 +99,7 @@ export default function QuestionEdit({
                 <label className="text-sm font-medium">
                     Sentence (one blank written as ____)
                     <textarea
-                        className="w-full rounded-lg border border-[#DDE1EC] bg-white p-3 text-base"
+                        className="w-full rounded-lg border border-line bg-white p-3 text-base"
                         rows={3}
                         value={form.data.stem}
                         disabled={locked}
@@ -136,7 +136,7 @@ export default function QuestionEdit({
                 <label className="text-sm font-medium">
                     Explanation
                     <textarea
-                        className="w-full rounded-lg border border-[#DDE1EC] bg-white p-3 text-base"
+                        className="w-full rounded-lg border border-line bg-white p-3 text-base"
                         rows={3}
                         value={form.data.explanation}
                         onChange={(e) => form.setData('explanation', e.target.value)}
@@ -184,7 +184,7 @@ export default function QuestionEdit({
                 </div>
             </form>
 
-            <section className="mt-8 max-w-2xl rounded-lg border border-[#DDE1EC] bg-white p-4" aria-label="Publish">
+            <section className="mt-8 max-w-2xl rounded-lg border border-line bg-white p-4" aria-label="Publish">
                 {question.status === 'draft' && (
                     <>
                         <h2 className="mb-2 font-semibold">Approve</h2>

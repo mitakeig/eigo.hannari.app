@@ -16,7 +16,7 @@ export default function Import({ errors }: { errors?: Record<string, string> }) 
     return (
         <AdminShell title="Import questions">
             <Head title="Import questions" />
-            <p className="mb-4 text-sm text-[#55607A]">
+            <p className="mb-4 text-sm text-muted">
                 Paste a question file (JSON) or choose one. You see a preview first; nothing is saved until you confirm,
                 and everything is saved as a draft.
             </p>
@@ -35,10 +35,10 @@ export default function Import({ errors }: { errors?: Record<string, string> }) 
                 onChange={(e) => setJson(e.target.value)}
                 rows={16}
                 spellCheck={false}
-                className="w-full rounded-lg border border-[#DDE1EC] bg-white p-3 font-mono text-sm"
+                className="w-full rounded-lg border border-line bg-white p-3 font-mono text-sm"
             />
             {errors?.json && (
-                <p role="alert" className="mt-1 text-sm text-[#B8125F]">
+                <p role="alert" className="mt-1 text-sm text-pink-ink">
                     {errors.json}
                 </p>
             )}

@@ -32,7 +32,7 @@ export default function Login() {
                         onChange={(e) => setData('login_name', e.target.value)}
                         aria-invalid={errors.login_name ? true : undefined}
                         aria-describedby={errors.login_name ? 'login-error' : undefined}
-                        className="min-h-12 rounded-lg border border-[#DDE1EC] bg-white px-3 text-base"
+                        className="min-h-12 rounded-lg border border-muted bg-white px-3 text-base"
                     />
                 </div>
 
@@ -48,13 +48,13 @@ export default function Login() {
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         aria-invalid={errors.password ? true : undefined}
-                        className="min-h-12 rounded-lg border border-[#DDE1EC] bg-white px-3 text-base"
+                        className="min-h-12 rounded-lg border border-muted bg-white px-3 text-base"
                     />
-                    {errors.password && <p className="text-sm text-[#B8125F]">{errors.password}</p>}
+                    {errors.password && <p className="text-sm text-pink-ink">{errors.password}</p>}
                 </div>
 
                 {errors.login_name && (
-                    <p id="login-error" role="alert" className="text-sm text-[#B8125F]">
+                    <p id="login-error" role="alert" className="text-sm text-pink-ink">
                         {errors.login_name}
                     </p>
                 )}
@@ -62,7 +62,7 @@ export default function Login() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="min-h-12 rounded-lg bg-[#2B4EFF] px-4 text-base font-semibold text-white disabled:opacity-60"
+                    className="min-h-12 rounded-lg bg-brand px-4 text-base font-semibold text-white disabled:opacity-60"
                 >
                     {processing ? 'Signing in…' : 'Sign in'}
                 </button>

@@ -36,7 +36,7 @@ export default function Questions({ questions, topics, batches, filters, counts,
     return (
         <AdminShell title="Questions">
             <Head title="Questions" />
-            <p className="mb-4 text-sm text-[#55607A]">
+            <p className="mb-4 text-sm text-muted">
                 {counts.draft} draft · {counts.approved} approved · {counts.retired} retired
             </p>
 
@@ -87,9 +87,9 @@ export default function Questions({ questions, topics, batches, filters, counts,
             </div>
 
             {drafts.length > 0 && (
-                <fieldset className="mb-4 rounded-lg border border-[#DDE1EC] bg-white p-4">
+                <fieldset className="mb-4 rounded-lg border border-line bg-white p-4">
                     <legend className="px-1 text-sm font-medium">Approve drafts</legend>
-                    <p className="mb-2 text-sm text-[#55607A]">
+                    <p className="mb-2 text-sm text-muted">
                         Students only get approved questions. Tick both checks (a person must confirm them), then
                         approve the selected drafts{filters.batch ? ' or publish the whole batch' : ''}.
                     </p>
@@ -106,7 +106,7 @@ export default function Questions({ questions, topics, batches, filters, counts,
                         The explanations are correct
                     </label>
                     {(errors?.confirm_one_answer || errors?.confirm_explanation || errors?.ids) && (
-                        <p role="alert" className="text-sm text-[#B8125F]">
+                        <p role="alert" className="text-sm text-pink-ink">
                             {errors.confirm_one_answer ?? errors.confirm_explanation ?? errors.ids}
                         </p>
                     )}
@@ -140,9 +140,9 @@ export default function Questions({ questions, topics, batches, filters, counts,
                 </fieldset>
             )}
 
-            <div className="overflow-x-auto rounded-lg border border-[#DDE1EC] bg-white">
+            <div className="overflow-x-auto rounded-lg border border-line bg-white">
                 <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#DDE1EC] bg-[#F5F6FA]">
+                    <thead className="border-b border-line bg-canvas">
                         <tr>
                             <th className="px-3 py-2">
                                 <span className="sr-only">Select</span>
@@ -155,7 +155,7 @@ export default function Questions({ questions, topics, batches, filters, counts,
                     </thead>
                     <tbody>
                         {questions.map((q) => (
-                            <tr key={q.id} className="border-b border-[#DDE1EC] last:border-0">
+                            <tr key={q.id} className="border-b border-line last:border-0">
                                 <td className="px-3 py-2">
                                     {q.status === 'draft' && (
                                         <input
@@ -179,14 +179,14 @@ export default function Questions({ questions, topics, batches, filters, counts,
                                         {q.stem}
                                     </Link>
                                 </td>
-                                <td className="px-3 py-2 text-[#55607A]">
+                                <td className="px-3 py-2 text-muted">
                                     {q.batch} · {q.external_id}
                                 </td>
                             </tr>
                         ))}
                         {questions.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-3 py-6 text-center text-[#55607A]">
+                                <td colSpan={5} className="px-3 py-6 text-center text-muted">
                                     No questions match. Import a file to add some.
                                 </td>
                             </tr>

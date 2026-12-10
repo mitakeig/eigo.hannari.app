@@ -28,16 +28,14 @@ export default function Settings({ settings, goals }: Props) {
             <h1 className="text-3xl font-bold">Settings</h1>
 
             <form onSubmit={save} className="mt-5 flex flex-col gap-5" noValidate>
-                <fieldset className="rounded-3xl border border-[#DDE1EC] bg-white p-5">
+                <fieldset className="rounded-3xl border border-line bg-white p-5">
                     <legend className="px-1 font-semibold">Daily goal (rounds)</legend>
                     <div className="mt-1 flex gap-3">
                         {goals.map((goal) => (
                             <label
                                 key={goal}
                                 className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 text-lg font-semibold ${
-                                    form.data.daily_goal_rounds === goal
-                                        ? 'border-[#2B4EFF] bg-[#E6EAFB]'
-                                        : 'border-[#DDE1EC]'
+                                    form.data.daily_goal_rounds === goal ? 'border-brand bg-brand-soft' : 'border-muted'
                                 }`}
                             >
                                 <input
@@ -52,7 +50,7 @@ export default function Settings({ settings, goals }: Props) {
                         ))}
                     </div>
                     {errors.daily_goal_rounds && (
-                        <p role="alert" className="mt-2 text-sm text-[#B8125F]">
+                        <p role="alert" className="mt-2 text-sm text-pink-ink">
                             {errors.daily_goal_rounds}
                         </p>
                     )}
@@ -61,13 +59,13 @@ export default function Settings({ settings, goals }: Props) {
                 <label className="block font-semibold">
                     Target level
                     <input
-                        className="mt-1 min-h-12 w-full rounded-xl border border-[#DDE1EC] bg-white px-4 text-base font-normal"
+                        className="mt-1 min-h-12 w-full rounded-xl border border-muted bg-white px-4 text-base font-normal"
                         value={form.data.target_level}
                         placeholder="Eiken Pre-2"
                         onChange={(e) => form.setData('target_level', e.target.value)}
                     />
                     {errors.target_level && (
-                        <span role="alert" className="mt-1 block text-sm font-normal text-[#B8125F]">
+                        <span role="alert" className="mt-1 block text-sm font-normal text-pink-ink">
                             {errors.target_level}
                         </span>
                     )}
@@ -77,12 +75,12 @@ export default function Settings({ settings, goals }: Props) {
                     Exam date
                     <input
                         type="date"
-                        className="mt-1 min-h-12 w-full rounded-xl border border-[#DDE1EC] bg-white px-4 text-base font-normal"
+                        className="mt-1 min-h-12 w-full rounded-xl border border-muted bg-white px-4 text-base font-normal"
                         value={form.data.exam_date}
                         onChange={(e) => form.setData('exam_date', e.target.value)}
                     />
                     {errors.exam_date && (
-                        <span role="alert" className="mt-1 block text-sm font-normal text-[#B8125F]">
+                        <span role="alert" className="mt-1 block text-sm font-normal text-pink-ink">
                             {errors.exam_date}
                         </span>
                     )}
@@ -91,7 +89,7 @@ export default function Settings({ settings, goals }: Props) {
                 <button
                     type="submit"
                     disabled={form.processing}
-                    className="min-h-14 rounded-2xl bg-[#2B4EFF] text-lg font-semibold text-white disabled:opacity-60"
+                    className="min-h-14 rounded-2xl bg-brand text-lg font-semibold text-white disabled:opacity-60"
                 >
                     Save
                 </button>
@@ -99,6 +97,28 @@ export default function Settings({ settings, goals }: Props) {
                     Back to Home
                 </Link>
             </form>
+
+            <section aria-labelledby="install-title" className="mt-6 rounded-3xl border border-line bg-white p-5">
+                <h2 id="install-title" className="text-xl font-bold">
+                    Add to Home Screen
+                </h2>
+                <p className="mt-1 text-muted">Open eigo like an app, full screen, from your Home Screen.</p>
+                <h3 className="mt-4 font-semibold">iPhone (Safari)</h3>
+                <ol className="mt-1 list-decimal space-y-1 pl-6">
+                    <li>Open this site in Safari (not inside another app).</li>
+                    <li>Tap the Share button (the square with an arrow) at the bottom.</li>
+                    <li>Scroll down and tap “Add to Home Screen”.</li>
+                    <li>Tap “Add”. The eigo icon appears on your Home Screen.</li>
+                </ol>
+                <h3 className="mt-4 font-semibold">Android (Chrome)</h3>
+                <ol className="mt-1 list-decimal space-y-1 pl-6">
+                    <li>Tap the ⋮ menu at the top right.</li>
+                    <li>Tap “Install app” or “Add to Home screen”.</li>
+                </ol>
+                <p className="mt-4 text-muted">
+                    Questions need an internet connection. Offline, the app only shows a notice.
+                </p>
+            </section>
         </StudentShell>
     );
 }

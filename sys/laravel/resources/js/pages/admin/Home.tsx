@@ -13,10 +13,10 @@ export default function Home({ name, role }: Props) {
         <Shell>
             <Head title="Home" />
             <h1 className="mt-10 text-2xl font-bold">Hello, {name}</h1>
-            <p className="mt-2 text-[#55607A]">You are signed in as {role}.</p>
+            <p className="mt-2 text-muted">You are signed in as {role}.</p>
 
             {role === 'admin' && (
-                <Link href="/admin" className="mt-6 inline-flex min-h-12 items-center text-[#2B4EFF] underline">
+                <Link href="/admin" className="mt-6 inline-flex min-h-12 items-center text-brand underline">
                     Admin
                 </Link>
             )}
@@ -24,7 +24,7 @@ export default function Home({ name, role }: Props) {
             <button
                 type="button"
                 onClick={() => router.post('/logout')}
-                className="mt-8 min-h-12 self-start rounded-lg border border-[#DDE1EC] bg-white px-4 text-base"
+                className="mt-8 min-h-12 self-start rounded-lg border border-line bg-white px-4 text-base"
             >
                 Sign out
             </button>

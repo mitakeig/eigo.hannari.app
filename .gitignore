@@ -29,9 +29,10 @@ backups/
 *.sql
 !**/testdata/*.sql
 
-# --- Runbooks and operation records (server procedures, real operation logs) ---
+# --- Runbooks, operation records and personal tips (server procedures, real operation logs) ---
 doc/runbook/
 doc/dev-results/
+doc/tips/
 
 # --- Real study data / personal data ---
 # Spec contains family/personal details (kept local only)

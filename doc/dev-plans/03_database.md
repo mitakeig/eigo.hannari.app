@@ -8,7 +8,7 @@
 
 ## タスク
 
-### 3.1 マイグレーション（`laravel migrate`。前進のみ）
+### 3.1 マイグレーション（`laravel migrate`。前進のみ。ファイルは `database/migrations/*.rs`＝Rust のスキーマビルダー。SQL ファイルではない）
 
 - [ ] `users`（標準テーブルに `role` = `student | admin`, `name` を追加／確認）
 - [ ] `topics`（`id`, `name`, `sort_order`）

@@ -8,7 +8,9 @@
 
 ## タスク
 
-### 2.1 Dockerfile（公式に記載なし。D-8）
+### 2.1 Dockerfile（公式に Docker の記載なし。D-8。ただし本番ビルドは確認済み）
+
+確認済みの事実（Step 01）: `cargo build --release` で単一バイナリ（マイグレーション内蔵）。実行ディレクトリに `public/`（`npm run build` の `public/build/`）・`resources/views/`・`storage/` が必要（`APP_BASE_PATH` で場所を指定可）。コンテナでは `SERVER_HOST=0.0.0.0` `SERVER_PORT=8000`。リバースプロキシ配下では `trust_proxies` を設定（`src/app.rs`）。マイグレーションは `./eigo migrate --force`。`APP_KEY` は `./eigo key:generate --show`。
 
 - [ ] `deploy/Dockerfile` マルチステージ: ① `node` で `npm ci && npm run build` → ② `rust:1.99` で `cargo build --release`（`cargo-chef` か BuildKit キャッシュで依存をキャッシュ）→ ③ `debian:bookworm-slim`（バイナリ + `public/build` + `resources/views`）。非 root で実行
 - [ ] `.dockerignore`: `target/`, `node_modules/`, `.env*`
@@ -18,7 +20,7 @@
 ### 2.2 本番構成（skyers と同じ流儀）
 
 - [ ] `deploy/compose.prod.yml`: `app` + `postgres:17`（外部非公開、名前付きボリューム）、Traefik ラベル（`eigo.hannari.app`、Let's Encrypt）。VPS の `~/traefik/hannari.app/eigo/compose.yml` に置く
-- [ ] `deploy/deploy.sh <tag>`: `docker load` 済みイメージで起動 → **マイグレーション実行（`laravel migrate` 相当をコンテナ内で）** → ヘルスチェック → 失敗時は直前のタグへロールバック
+- [ ] `deploy/deploy.sh <tag>`: `docker load` 済みイメージで起動 → **マイグレーション実行（コンテナ内で `eigo migrate --force`）** → ヘルスチェック → 失敗時は直前のタグへロールバック
 - [ ] `deploy/.env.example`（値は書かない）
 - [ ] Cloudflare: `eigo` の DNS レコード（Proxied）。skyers で使ったゾーン設定を流用
 - [ ] 配布手順: PC で `docker build` → `docker save | ssh <vps> docker load` → VPS で `deploy.sh <tag>`（GitHub に VPS の鍵を置かない）

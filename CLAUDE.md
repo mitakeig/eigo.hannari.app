@@ -79,7 +79,9 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 
 - Current release is **0.x (0.3.0 at planning time), not 1.0**. Breaking changes may land in any release. Pin `laravel-rust = "=x.y.z"` in `Cargo.toml` and commit `Cargo.lock`. Upgrade only on its own branch after reading the changelog (D-7); never together with a feature.
 - The crate is `laravel-rust`, imported as `laravel::prelude::*`. The app's library crate is always named `app`. Needs Rust 1.99+.
-- Docs: `https://laravel.com/rust`. Only the installation and development pages have been read; check the routing, database, auth, queue, testing and deployment docs before relying on them, and record answers in `doc/dev-results/`.
+- Docs: the crate bundles the full Markdown docs for the exact version. Find them with `node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` (under `~/.cargo/registry/src/*/laravel-rust-<ver>/docs/`). Never guess the API from Laravel PHP; read the guide first. Framework conventions and skills for this app are in `AGENTS.md` and `.agents/skills/`; follow them.
+- Breaking changes between versions are recorded in the bundled `docs/upgrade.md`. Upstream repo: `laravel/rust-framework`.
+- The scaffold has no login/registration routes; login is written by us (Step 05). Migrations are Rust files in `database/migrations/`.
 - Migrations are forward-only. Do not edit a migration that has run in production; add a new one.
 
 ## Authorization model (must hold everywhere)
@@ -107,7 +109,7 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 | `src/` | Laravel Rust app: `app.rs`, `routes/{web,api}.rs`, `http/handlers/`, `actions/`, `models/`, `jobs/`, `config/`, plus `learning/` (own module, pure Rust) |
 | `resources/js/pages/` | Inertia pages (Home, Question, Tower, Review, Settings, Admin) |
 | `resources/views/` | Server-side templates |
-| `migrations/` | Location per the framework's default (confirm in Step 01) |
+| `database/` | `migrations/` (Rust schema builder, forward-only), `seeders/`, `schema/` |
 | `tests/` | `#[laravel::test]` tests and the authorization matrix |
 | `e2e/` | Playwright scenario |
 | `deploy/` | `Dockerfile`, `compose.dev.yml`, `compose.prod.yml`, `deploy.sh`, `backup/`, `.env.example` |
@@ -122,9 +124,18 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 
 ## Commands
 
-Tools: Rust 1.99+, Node.js LTS, Docker Desktop, the `laravel` CLI. Commands below are the plan; the `Makefile` is created in Step 01 and these are updated then.
+Tools: Rust 1.99+ (1.100.1 installed), Node.js 22+, Docker Desktop, GNU make (`scoop install make`), the `laravel` CLI (installed to `~/.laravel/bin`; add it to PATH in Git Bash). Run `make` targets from the repo root in Git Bash.
 
 ```bash
+make help            # list targets
+make install         # npm ci
+make env             # create .env and APP_KEY (first run)
+make db-up           # local PostgreSQL 17 (deploy/compose.dev.yml), waits until healthy
+make dev             # = laravel dev
+make test            # cargo test + npm run check + types:check
+make lint            # cargo fmt --check + clippy -D warnings
+make build           # production build (npm run build + cargo build --release)
+
 laravel migrate      # run migrations (offers to create the DB)
 laravel dev          # server + queue worker + Vite on http://127.0.0.1:8000
 laravel route:list   # list routes (also: cargo run -- route:list)

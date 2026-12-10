@@ -1,33 +1,152 @@
 import { Head, Link, router } from '@inertiajs/react';
 
-import Shell from '../components/Shell';
+import StudentShell from '../components/StudentShell';
+import type { Today } from '../lib/api';
 
-interface Props {
-    name: string;
-    role: 'student' | 'admin';
+function Ring({ done, goal }: { done: number; goal: number }) {
+    const r = 34;
+    const c = 2 * Math.PI * r;
+    const share = Math.min(done / goal, 1);
+    return (
+        <svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label={`${done} of ${goal} rounds done today`}>
+            <circle cx="42" cy="42" r={r} fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="8" />
+            <circle
+                cx="42"
+                cy="42"
+                r={r}
+                fill="none"
+                stroke="#fff"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${c * share} ${c}`}
+                transform="rotate(-90 42 42)"
+            />
+            <text x="42" y="49" textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">
+                {done}/{goal}
+            </text>
+        </svg>
+    );
 }
 
-/** Placeholder until the real Home screen (Step 08). */
-export default function Home({ name, role }: Props) {
+export default function Home({ today }: { today: Today }) {
+    const left = today.goal - today.rounds_done;
+    const weak = today.weak_topics[0];
+    const resuming = today.open_round !== null;
+
     return (
-        <Shell>
+        <StudentShell active="home">
             <Head title="Home" />
-            <h1 className="mt-10 text-2xl font-bold">Hello, {name}</h1>
-            <p className="mt-2 text-[#55607A]">You are signed in as {role}.</p>
+            <header className="flex items-center justify-between">
+                <span className="text-2xl font-bold text-[#2B4EFF]">eigo</span>
+                {today.streak_days > 0 && (
+                    <span className="rounded-full bg-[#FFD3E3] px-4 py-2 text-sm font-semibold">
+                        {today.streak_days}-day streak
+                    </span>
+                )}
+            </header>
 
-            {role === 'admin' && (
-                <Link href="/admin" className="mt-6 inline-flex min-h-12 items-center text-[#2B4EFF] underline">
-                    Admin
-                </Link>
-            )}
+            <h1 className="mt-5 text-3xl font-bold">Today’s build</h1>
+            <p className="mt-1 text-[#55607A]">
+                {left > 0
+                    ? `Round ${today.rounds_done + 1} of ${today.goal} · 5 questions · about 2 minutes`
+                    : 'Goal reached. Extra rounds are a bonus.'}
+            </p>
 
-            <button
-                type="button"
-                onClick={() => router.post('/logout')}
-                className="mt-8 min-h-12 self-start rounded-lg border border-[#DDE1EC] bg-white px-4 text-base"
+            <section aria-label="Daily goal" className="mt-5 rounded-3xl bg-[#2B4EFF] p-5 text-white">
+                <div className="flex items-center gap-4">
+                    <Ring done={today.rounds_done} goal={today.goal} />
+                    <div>
+                        <h2 className="text-xl font-bold">Daily goal: {today.goal} rounds</h2>
+                        <p>
+                            {left > 1 && `${left} more rounds to finish today.`}
+                            {left === 1 && 'One more round to finish today.'}
+                            {left <= 0 && 'You finished today’s goal.'}
+                        </p>
+                    </div>
+                </div>
+                {today.has_questions ? (
+                    <Link
+                        href="/round"
+                        className="mt-4 flex min-h-14 items-center justify-center rounded-2xl bg-white text-lg font-semibold text-[#12182B]"
+                    >
+                        {resuming ? 'Continue round' : 'Start next round'}
+                    </Link>
+                ) : (
+                    <p className="mt-4 rounded-2xl bg-white/15 p-3 text-sm">
+                        No questions are ready yet. Ask for some to be approved.
+                    </p>
+                )}
+            </section>
+
+            <section aria-label="Weak spot" className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5">
+                {weak ? (
+                    <>
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-semibold tracking-wide text-[#55607A] uppercase">
+                                    Weak spot · {weak.percent}%
+                                </p>
+                                <h2 className="text-xl font-bold">{weak.name}</h2>
+                            </div>
+                            {!resuming && (
+                                <Link
+                                    href={`/round?kind=drill&topic=${weak.topic_id}`}
+                                    className="flex min-h-11 items-center font-semibold text-[#2B4EFF]"
+                                >
+                                    Drill →
+                                </Link>
+                            )}
+                        </div>
+                        <div
+                            className="mt-3 h-3 rounded-full bg-[#E6E8F5]"
+                            role="progressbar"
+                            aria-label={`${weak.name} mastery`}
+                            aria-valuenow={weak.percent ?? 0}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                        >
+                            <div className="h-3 rounded-full bg-[#F5538A]" style={{ width: `${weak.percent ?? 0}%` }} />
+                        </div>
+                    </>
+                ) : (
+                    <p className="text-[#55607A]">Finish a few rounds and your weak spots will show up here.</p>
+                )}
+            </section>
+
+            <section
+                aria-label="Boss round and review"
+                className="mt-4 rounded-3xl border border-[#DDE1EC] bg-white p-5"
             >
-                Sign out
-            </button>
-        </Shell>
+                <div className="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-xl font-bold">Saturday boss round</h2>
+                        <p className="text-[#55607A]">Coming soon: a mini-exam built from your own mistakes.</p>
+                    </div>
+                    <Link
+                        href="/review"
+                        className="flex min-h-12 shrink-0 items-center rounded-xl border-2 border-[#2B4EFF] px-4 font-semibold text-[#2B4EFF]"
+                    >
+                        {today.due_reviews} to review
+                    </Link>
+                </div>
+            </section>
+
+            <Link
+                href="/settings"
+                className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#B9BED0] px-5"
+            >
+                <span className="font-semibold">{today.target_level || 'Set your target level'} · grammar</span>
+                <span className="text-[#55607A]">{today.exam_date ? `Exam: ${today.exam_date}` : 'Add exam date'}</span>
+            </Link>
+
+            <div className="mt-6 flex items-center justify-between text-sm">
+                <Link href="/settings" className="flex min-h-11 items-center underline">
+                    Settings
+                </Link>
+                <button type="button" className="min-h-11 underline" onClick={() => router.post('/logout')}>
+                    Sign out
+                </button>
+            </div>
+        </StudentShell>
     );
 }

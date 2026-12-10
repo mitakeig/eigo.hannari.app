@@ -26,6 +26,8 @@ use crate::timezone::{day_of, today, today_day};
 /// Questions asked in the last this-many answers are avoided when a round is chosen.
 const RECENT_ANSWERS: usize = 20;
 const DEFAULT_GOAL: i16 = 3;
+/// A review round holds at most this many due items (the rest wait for the next one).
+pub const MAX_REVIEW_ROUND: usize = 10;
 
 fn timestamp_of(day: Day) -> Timestamp {
     Timestamp::from_second(day.start_unix_seconds()).expect("a day is inside the timestamp range")
@@ -146,6 +148,8 @@ pub struct RoundView {
     pub mode: RoundMode,
     pub total: usize,
     pub answered: usize,
+    /// Right answers so far (so a resumed round still shows its score).
+    pub correct: usize,
     pub questions: Vec<QuestionView>,
 }
 
@@ -169,13 +173,9 @@ async fn view(round: &Round) -> laravel::Result<RoundView> {
         .into_iter()
         .map(|t| (t.id, t.name))
         .collect();
-    let answered: HashSet<u64> = Attempt::query()
-        .filter(Attempt::round_id.eq(round.id))
-        .get()
-        .await?
-        .into_iter()
-        .map(|a| a.question_id)
-        .collect();
+    let attempts = Attempt::query().filter(Attempt::round_id.eq(round.id)).get().await?;
+    let answered: HashSet<u64> = attempts.iter().map(|a| a.question_id).collect();
+    let correct = attempts.iter().filter(|a| a.is_correct).count();
 
     let questions: Vec<QuestionView> = slots
         .iter()
@@ -196,13 +196,26 @@ async fn view(round: &Round) -> laravel::Result<RoundView> {
         mode: round.mode,
         total: questions.len(),
         answered: questions.iter().filter(|q| q.answered).count(),
+        correct,
         questions,
     })
 }
 
-/// Starts a round (or the diagnostic). An unfinished one of the same kind is resumed instead, so a
-/// reload returns to the same questions. `None` when there are no approved questions at all.
-pub async fn start(user_id: u64, mode: RoundMode, seed: u64) -> laravel::Result<Option<RoundView>> {
+/// What a round is made of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// 3 weak + 1 review + 1 strong (the diagnostic is always this kind).
+    Normal,
+    /// Questions from one topic only.
+    Drill(u64),
+    /// Due review items only.
+    Review,
+}
+
+/// Starts a round (or the diagnostic). An unfinished one of the same mode is resumed instead (whatever
+/// kind was asked), so a reload returns to the same questions. `None` when there is nothing to ask:
+/// no approved questions, none in the drilled topic, or nothing due for a review round.
+pub async fn start(user_id: u64, mode: RoundMode, kind: Kind, seed: u64) -> laravel::Result<Option<RoundView>> {
     let open = Round::query()
         .filter(Round::user_id.eq(user_id))
         .filter(Round::mode.eq(mode))
@@ -214,11 +227,17 @@ pub async fn start(user_id: u64, mode: RoundMode, seed: u64) -> laravel::Result<
         return Ok(Some(view(&round).await?));
     }
 
+    let drilled = if let Kind::Drill(topic) = kind {
+        Some(topic)
+    } else {
+        None
+    };
     let candidates: Vec<Candidate> = Question::query()
         .filter(Question::approved())
         .get()
         .await?
         .into_iter()
+        .filter(|q| drilled.is_none_or(|t| q.topic_id == t))
         .map(|q| Candidate {
             question_id: q.id,
             topic_id: q.topic_id,
@@ -231,6 +250,21 @@ pub async fn start(user_id: u64, mode: RoundMode, seed: u64) -> laravel::Result<
 
     let history = history(user_id).await?;
     let picks: Vec<Pick> = match mode {
+        RoundMode::Round if kind == Kind::Review => {
+            let usable: HashMap<u64, u64> = candidates.iter().map(|c| (c.question_id, c.topic_id)).collect();
+            due_items(user_id, today_day())
+                .await?
+                .iter()
+                .filter_map(|i| {
+                    Some(Pick {
+                        question_id: i.question_id,
+                        topic_id: *usable.get(&i.question_id)?,
+                        slot: Slot::Review,
+                    })
+                })
+                .take(MAX_REVIEW_ROUND)
+                .collect()
+        }
         RoundMode::Round => {
             let today = today_day();
             let due: Vec<u64> = due_items(user_id, today).await?.iter().map(|i| i.question_id).collect();
@@ -517,6 +551,8 @@ pub struct Today {
     pub building_now: Option<TopicLine>,
     pub open_round: Option<OpenRound>,
     pub has_questions: bool,
+    pub target_level: String,
+    pub exam_date: Option<String>,
 }
 
 fn line(history: &History, m: &TopicMastery) -> TopicLine {
@@ -545,11 +581,8 @@ pub async fn today_summary(user_id: u64) -> laravel::Result<Today> {
         .collect();
     let streak = streak::compute(&active, today_day);
 
-    let goal = Setting::query()
-        .filter(Setting::user_id.eq(user_id))
-        .first()
-        .await?
-        .map_or(DEFAULT_GOAL, |s| s.daily_goal_rounds);
+    let setting = Setting::query().filter(Setting::user_id.eq(user_id)).first().await?;
+    let goal = setting.as_ref().map_or(DEFAULT_GOAL, |s| s.daily_goal_rounds);
 
     let open = Round::query()
         .filter(Round::user_id.eq(user_id))
@@ -589,6 +622,8 @@ pub async fn today_summary(user_id: u64) -> laravel::Result<Today> {
         building_now,
         open_round,
         has_questions: Question::query().filter(Question::approved()).exists().await?,
+        target_level: setting.as_ref().map_or_else(String::new, |s| s.target_level.clone()),
+        exam_date: setting.and_then(|s| s.exam_date).map(|d| d.to_string()),
     })
 }
 
@@ -632,6 +667,121 @@ pub async fn due_reviews(user_id: u64) -> laravel::Result<Vec<DueItem>> {
             })
         })
         .collect())
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ReviewLine {
+    pub question_id: u64,
+    pub topic: String,
+    pub stem: String,
+    /// 1..=4
+    pub step: i16,
+    pub due_date: String,
+    pub is_due: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ReviewOverview {
+    pub due_count: usize,
+    /// How many a "review now" round holds.
+    pub round_size: usize,
+    pub items: Vec<ReviewLine>,
+}
+
+/// Every open review item (due ones first), for the Review screen. Questions only: no answers.
+pub async fn review_overview(user_id: u64) -> laravel::Result<ReviewOverview> {
+    let today = today_day();
+    let items = ReviewItem::query()
+        .filter(ReviewItem::user_id.eq(user_id))
+        .filter(ReviewItem::open())
+        .order_by(ReviewItem::due_at.asc())
+        .order_by(ReviewItem::id.asc())
+        .get()
+        .await?;
+    let ids: Vec<u64> = items.iter().map(|i| i.question_id).collect();
+    let questions: HashMap<u64, Question> = Question::query()
+        .filter(Question::id.is_in(ids))
+        .filter(Question::approved())
+        .get()
+        .await?
+        .into_iter()
+        .map(|q| (q.id, q))
+        .collect();
+    let topics: HashMap<u64, String> = Topic::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|t| (t.id, t.name))
+        .collect();
+    let lines: Vec<ReviewLine> = items
+        .iter()
+        .filter_map(|i| {
+            let q = questions.get(&i.question_id)?;
+            let due = Day::from_unix_seconds(i.due_at.as_second());
+            Some(ReviewLine {
+                question_id: q.id,
+                topic: topics.get(&q.topic_id).cloned().unwrap_or_default(),
+                stem: q.stem.clone(),
+                step: i.step,
+                due_date: date_text(due),
+                is_due: review::is_due(due, today),
+            })
+        })
+        .collect();
+    let due_count = lines.iter().filter(|l| l.is_due).count();
+    Ok(ReviewOverview {
+        due_count,
+        round_size: due_count.min(MAX_REVIEW_ROUND),
+        items: lines,
+    })
+}
+
+// ---------------------------------------------------------------- settings
+
+pub const GOALS: [i16; 3] = [3, 5, 10];
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Preferences {
+    pub daily_goal_rounds: i16,
+    pub target_level: String,
+    pub exam_date: Option<String>,
+}
+
+pub async fn preferences(user_id: u64) -> laravel::Result<Preferences> {
+    let setting = Setting::query().filter(Setting::user_id.eq(user_id)).first().await?;
+    Ok(Preferences {
+        daily_goal_rounds: setting.as_ref().map_or(DEFAULT_GOAL, |s| s.daily_goal_rounds),
+        target_level: setting.as_ref().map_or_else(String::new, |s| s.target_level.clone()),
+        exam_date: setting.and_then(|s| s.exam_date).map(|d| d.to_string()),
+    })
+}
+
+pub async fn save_preferences(
+    user_id: u64,
+    goal: i16,
+    target_level: String,
+    exam_date: Option<laravel::time::civil::Date>,
+) -> laravel::Result<()> {
+    match Setting::query().filter(Setting::user_id.eq(user_id)).first().await? {
+        Some(mut setting) => {
+            update!(setting {
+                daily_goal_rounds: goal,
+                target_level: target_level,
+                exam_date: exam_date,
+            })
+            .await?;
+        }
+        None => {
+            create!(Setting {
+                user_id,
+                daily_goal_rounds: goal,
+                target_level: target_level,
+                exam_date: exam_date,
+            })
+            .await?;
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Debug, Serialize)]

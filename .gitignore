@@ -73,3 +73,7 @@ sys/laravel/.cargo/config.local.toml
 .idea/
 .DS_Store
 Thumbs.db
+
+# Playwright
+sys/laravel/test-results/
+sys/laravel/playwright-report/

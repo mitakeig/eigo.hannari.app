@@ -9,7 +9,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::actions::rounds::{self, AnswerError, AnswerInput};
+use crate::actions::rounds::{self, AnswerError, AnswerInput, Kind};
 use crate::models::{RoundMode, User};
 
 /// A seed for choosing questions: the clock and the student, so it differs between rounds.
@@ -34,21 +34,59 @@ pub async fn review_due(user: Authenticated<User>) -> laravel::Result<Json<Value
     Ok(Json(json!({ "count": items.len(), "items": items })))
 }
 
-async fn start(user: &User, mode: RoundMode) -> laravel::Result<Json<Value>> {
-    match rounds::start(user.id, mode, seed(user)).await? {
+async fn start(user: &User, mode: RoundMode, kind: Kind, none_message: &'static str) -> laravel::Result<Json<Value>> {
+    match rounds::start(user.id, mode, kind, seed(user)).await? {
         Some(round) => Ok(json_of(&round)),
-        None => laravel::abort!(409, "There are no approved questions yet."),
+        None => laravel::abort!(409, "{none_message}"),
     }
 }
 
+#[laravel::input]
+#[validate(anyone)]
+pub struct StartForm {
+    /// `normal` (default), `drill` (needs `topic_id`) or `review` (due items only).
+    kind: Option<String>,
+    topic_id: Option<u64>,
+}
+
 /// Starts a round of 5, or resumes the unfinished one. Questions only: no correct answers.
-pub async fn start_round(user: Authenticated<User>) -> laravel::Result<Json<Value>> {
-    start(&user, RoundMode::Round).await
+pub async fn start_round(user: Authenticated<User>, Valid(form): Valid<StartForm>) -> laravel::Result<Json<Value>> {
+    match form.kind.as_deref().unwrap_or("normal") {
+        "normal" => {
+            start(
+                &user,
+                RoundMode::Round,
+                Kind::Normal,
+                "There are no approved questions yet.",
+            )
+            .await
+        }
+        "drill" => {
+            let Some(topic) = form.topic_id else {
+                invalid!(topic_id => "Choose a topic to drill.");
+            };
+            start(
+                &user,
+                RoundMode::Round,
+                Kind::Drill(topic),
+                "There are no questions in that topic yet.",
+            )
+            .await
+        }
+        "review" => start(&user, RoundMode::Round, Kind::Review, "Nothing is due for review.").await,
+        _ => invalid!(kind => "The kind must be normal, drill or review."),
+    }
 }
 
 /// Starts the 30-question diagnostic, or resumes the unfinished one.
 pub async fn start_diagnostic(user: Authenticated<User>) -> laravel::Result<Json<Value>> {
-    start(&user, RoundMode::Diagnostic).await
+    start(
+        &user,
+        RoundMode::Diagnostic,
+        Kind::Normal,
+        "There are no approved questions yet.",
+    )
+    .await
 }
 
 #[laravel::input]

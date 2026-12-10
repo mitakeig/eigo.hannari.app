@@ -47,6 +47,7 @@ export interface Round {
     mode: 'round' | 'diagnostic';
     total: number;
     answered: number;
+    correct: number;
     questions: Question[];
 }
 
@@ -62,7 +63,62 @@ export interface AnswerResult {
     round_complete: boolean;
 }
 
-export const startRound = () => api<Round>('/api/rounds', {});
+export type RoundKind = { kind?: 'normal' } | { kind: 'drill'; topic_id: number } | { kind: 'review' };
+
+export const startRound = (kind: RoundKind = {}) => api<Round>('/api/rounds', kind);
 export const startDiagnostic = () => api<Round>('/api/diagnostic', {});
 export const sendAnswer = (round_id: number, question_id: number, chosen_index: number, ms_taken?: number) =>
     api<AnswerResult>('/api/attempts', { round_id, question_id, chosen_index, ms_taken });
+
+export interface TopicLine {
+    topic_id: number;
+    name: string;
+    percent: number | null;
+}
+
+export interface Today {
+    date: string;
+    rounds_done: number;
+    goal: number;
+    streak_days: number;
+    done_today: boolean;
+    due_reviews: number;
+    weak_topics: TopicLine[];
+    building_now: TopicLine | null;
+    open_round: { round_id: number; answered: number; total: number } | null;
+    has_questions: boolean;
+    target_level: string;
+    exam_date: string | null;
+}
+
+export interface TowerTopic {
+    topic_id: number;
+    name: string;
+    status: 'not_measured' | 'measured' | 'locked_in';
+    percent: number | null;
+    attempts: number;
+}
+
+export interface Tower {
+    topics: TowerTopic[];
+    building_now: number | null;
+    locked_in: number;
+    weeks: { first_date: string; last_date: string; attempts: number; percent: number | null }[];
+}
+
+export interface ReviewLine {
+    question_id: number;
+    topic: string;
+    stem: string;
+    step: number;
+    due_date: string;
+    is_due: boolean;
+}
+
+export interface ReviewOverview {
+    due_count: number;
+    round_size: number;
+    items: ReviewLine[];
+}
+
+export const LOCK_PERCENT = 70;

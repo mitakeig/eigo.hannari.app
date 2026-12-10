@@ -64,6 +64,11 @@ const MATRIX: &[Row] = &[
     row("POST", "/logout", LOGIN, RedirectTo("/login"), RedirectTo("/login")),
     // The student's JSON API: the student only (the admin gets 404). With no questions yet, starting
     // a round answers 409; an empty answer is rejected.
+    row("GET", "/tower", LOGIN, Ok, NotFound),
+    row("GET", "/review", LOGIN, Ok, NotFound),
+    row("GET", "/round", LOGIN, Ok, NotFound),
+    row("GET", "/settings", LOGIN, Ok, NotFound),
+    row("PUT", "/settings", LOGIN, Invalid, NotFound),
     row("GET", "/api/today", LOGIN, Ok, NotFound),
     row("POST", "/api/rounds", LOGIN, Status(409), NotFound),
     row("POST", "/api/attempts", LOGIN, Invalid, NotFound),

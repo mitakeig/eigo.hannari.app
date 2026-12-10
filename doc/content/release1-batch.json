@@ -1,0 +1,1029 @@
+{
+  "batch": "release1-core-2026-12",
+  "level": "Eiken Pre-2",
+  "status": "draft-needs-review",
+  "questions": [
+    {
+      "id": "r1-tenses-1",
+      "topic": "Tenses",
+      "theme": "Daily life",
+      "stem": "My brother ____ tennis every Saturday morning.",
+      "options": [
+        "play",
+        "plays",
+        "is playing",
+        "played"
+      ],
+      "answer": 1,
+      "explanation": "Habit: present simple. With 'my brother' (he) the verb takes -s."
+    },
+    {
+      "id": "r1-tenses-2",
+      "topic": "Tenses",
+      "theme": "Park",
+      "stem": "Look! The children ____ in the park now.",
+      "options": [
+        "play",
+        "played",
+        "are playing",
+        "plays"
+      ],
+      "answer": 2,
+      "explanation": "'Look!' and 'now' show an action happening at this moment: present continuous."
+    },
+    {
+      "id": "r1-tenses-3",
+      "topic": "Tenses",
+      "theme": "Evening",
+      "stem": "When I called her last night, she ____ dinner.",
+      "options": [
+        "was cooking",
+        "has cooked",
+        "will cook",
+        "cooks"
+      ],
+      "answer": 0,
+      "explanation": "An action in progress at a moment in the past: past continuous."
+    },
+    {
+      "id": "r1-tenses-4",
+      "topic": "Tenses",
+      "theme": "Weather",
+      "stem": "I think it ____ tomorrow, so take an umbrella.",
+      "options": [
+        "will rain",
+        "has rained",
+        "rains",
+        "rained"
+      ],
+      "answer": 0,
+      "explanation": "'I think' + a prediction about the future: will + base form."
+    },
+    {
+      "id": "r1-tenses-5",
+      "topic": "Tenses",
+      "theme": "Holiday",
+      "stem": "We ____ to the beach last summer.",
+      "options": [
+        "are going",
+        "went",
+        "go",
+        "have gone"
+      ],
+      "answer": 1,
+      "explanation": "'Last summer' is a finished past time: past simple."
+    },
+    {
+      "id": "r1-tenses-6",
+      "topic": "Tenses",
+      "theme": "Travel",
+      "stem": "The train ____ at 7:30 tomorrow morning, so we must hurry.",
+      "options": [
+        "left",
+        "has left",
+        "was leaving",
+        "leaves"
+      ],
+      "answer": 3,
+      "explanation": "A fixed timetable can use the present simple for the future."
+    },
+    {
+      "id": "r1-present-perfect-1",
+      "topic": "Present perfect",
+      "theme": "Hometown",
+      "stem": "She ____ lived in this town since she was a child.",
+      "options": [
+        "has",
+        "did",
+        "is",
+        "was"
+      ],
+      "answer": 0,
+      "explanation": "'Since' + a starting point: present perfect (has + past participle)."
+    },
+    {
+      "id": "r1-present-perfect-2",
+      "topic": "Present perfect",
+      "theme": "Food",
+      "stem": "I have never ____ sushi before.",
+      "options": [
+        "eat",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "answer": 2,
+      "explanation": "have/has + past participle. The participle of 'eat' is 'eaten'."
+    },
+    {
+      "id": "r1-present-perfect-3",
+      "topic": "Present perfect",
+      "theme": "Friends",
+      "stem": "How long ____ you known your best friend?",
+      "options": [
+        "did",
+        "do",
+        "have",
+        "are"
+      ],
+      "answer": 2,
+      "explanation": "'How long' asks about a period up to now: present perfect."
+    },
+    {
+      "id": "r1-present-perfect-4",
+      "topic": "Present perfect",
+      "theme": "Morning",
+      "stem": "My father ____ just left for work, so he isn't here now.",
+      "options": [
+        "was",
+        "has",
+        "is",
+        "have"
+      ],
+      "answer": 1,
+      "explanation": "'Just' and a result now: has + past participle."
+    },
+    {
+      "id": "r1-present-perfect-5",
+      "topic": "Present perfect",
+      "theme": "Homework",
+      "stem": "They ____ their homework yet.",
+      "options": [
+        "don't finish",
+        "hasn't finished",
+        "didn't finished",
+        "haven't finished"
+      ],
+      "answer": 3,
+      "explanation": "'Yet' in a negative sentence goes with the present perfect. 'They' takes 'have'."
+    },
+    {
+      "id": "r1-present-perfect-6",
+      "topic": "Present perfect",
+      "theme": "Lost things",
+      "stem": "I lost my key last week, and I still ____ it.",
+      "options": [
+        "don't found",
+        "didn't find",
+        "won't found",
+        "haven't found"
+      ],
+      "answer": 3,
+      "explanation": "'Still' + a result that continues now: present perfect negative."
+    },
+    {
+      "id": "r1-passive-voice-1",
+      "topic": "Passive voice",
+      "theme": "Travel",
+      "stem": "This old temple ____ by thousands of visitors every year.",
+      "options": [
+        "visit",
+        "is visiting",
+        "visits",
+        "is visited"
+      ],
+      "answer": 3,
+      "explanation": "The temple receives the action: is/are + past participle."
+    },
+    {
+      "id": "r1-passive-voice-2",
+      "topic": "Passive voice",
+      "theme": "Night",
+      "stem": "The window ____ by someone during the night.",
+      "options": [
+        "was broken",
+        "broke",
+        "breaking",
+        "has broke"
+      ],
+      "answer": 0,
+      "explanation": "Past passive: was/were + past participle."
+    },
+    {
+      "id": "r1-passive-voice-3",
+      "topic": "Passive voice",
+      "theme": "Languages",
+      "stem": "English ____ in many countries around the world.",
+      "options": [
+        "speaks",
+        "spoke",
+        "is spoken",
+        "is speaking"
+      ],
+      "answer": 2,
+      "explanation": "English receives the action of speaking: is + spoken."
+    },
+    {
+      "id": "r1-passive-voice-4",
+      "topic": "Passive voice",
+      "theme": "Construction",
+      "stem": "The new bridge will ____ next spring.",
+      "options": [
+        "be finished",
+        "be finishing",
+        "finish",
+        "finished"
+      ],
+      "answer": 0,
+      "explanation": "Future passive: will be + past participle."
+    },
+    {
+      "id": "r1-passive-voice-5",
+      "topic": "Passive voice",
+      "theme": "Bicycle",
+      "stem": "My bicycle ____ stolen yesterday, so I went to school by bus.",
+      "options": [
+        "is",
+        "was",
+        "has",
+        "were"
+      ],
+      "answer": 1,
+      "explanation": "'Yesterday' + singular subject: was + past participle."
+    },
+    {
+      "id": "r1-passive-voice-6",
+      "topic": "Passive voice",
+      "theme": "School",
+      "stem": "The homework must ____ by tomorrow.",
+      "options": [
+        "handing in",
+        "be handed in",
+        "hand in",
+        "handed in"
+      ],
+      "answer": 1,
+      "explanation": "Modal passive: must be + past participle."
+    },
+    {
+      "id": "r1-infinitives-1",
+      "topic": "Infinitives",
+      "theme": "Future",
+      "stem": "I want ____ a doctor in the future.",
+      "options": [
+        "be",
+        "been",
+        "being",
+        "to be"
+      ],
+      "answer": 3,
+      "explanation": "'Want' is followed by to + base form."
+    },
+    {
+      "id": "r1-infinitives-2",
+      "topic": "Infinitives",
+      "theme": "Exercise",
+      "stem": "She was too tired ____ any more.",
+      "options": [
+        "walked",
+        "walking",
+        "walk",
+        "to walk"
+      ],
+      "answer": 3,
+      "explanation": "too + adjective + to + base form."
+    },
+    {
+      "id": "r1-infinitives-3",
+      "topic": "Infinitives",
+      "theme": "Sleep",
+      "stem": "It is important ____ enough sleep before an exam.",
+      "options": [
+        "get",
+        "got",
+        "to get",
+        "getting"
+      ],
+      "answer": 2,
+      "explanation": "It is + adjective + to + base form."
+    },
+    {
+      "id": "r1-infinitives-4",
+      "topic": "Infinitives",
+      "theme": "Home",
+      "stem": "My mother told me ____ the door when I left.",
+      "options": [
+        "locking",
+        "to lock",
+        "locked",
+        "lock"
+      ],
+      "answer": 1,
+      "explanation": "'Tell someone' is followed by to + base form."
+    },
+    {
+      "id": "r1-infinitives-5",
+      "topic": "Infinitives",
+      "theme": "Weekend",
+      "stem": "We decided not ____ a picnic because of the rain.",
+      "options": [
+        "to have",
+        "to having",
+        "having",
+        "have"
+      ],
+      "answer": 0,
+      "explanation": "The negative infinitive is 'not to + base form'."
+    },
+    {
+      "id": "r1-infinitives-6",
+      "topic": "Infinitives",
+      "theme": "Machines",
+      "stem": "Do you know how ____ this machine?",
+      "options": [
+        "use",
+        "used",
+        "to use",
+        "using"
+      ],
+      "answer": 2,
+      "explanation": "'How' + to + base form."
+    },
+    {
+      "id": "r1-gerunds-1",
+      "topic": "Gerunds",
+      "theme": "Hobbies",
+      "stem": "She enjoys ____ pictures of flowers.",
+      "options": [
+        "taken",
+        "taking",
+        "take",
+        "to take"
+      ],
+      "answer": 1,
+      "explanation": "'Enjoy' is followed by a gerund (-ing)."
+    },
+    {
+      "id": "r1-gerunds-2",
+      "topic": "Gerunds",
+      "theme": "Thanks",
+      "stem": "Thank you for ____ me with my homework.",
+      "options": [
+        "helping",
+        "helped",
+        "help",
+        "to help"
+      ],
+      "answer": 0,
+      "explanation": "After a preposition ('for') use a gerund."
+    },
+    {
+      "id": "r1-gerunds-3",
+      "topic": "Gerunds",
+      "theme": "Music",
+      "stem": "My brother is good at ____ the guitar.",
+      "options": [
+        "playing",
+        "to play",
+        "play",
+        "played"
+      ],
+      "answer": 0,
+      "explanation": "'Good at' is followed by a gerund."
+    },
+    {
+      "id": "r1-gerunds-4",
+      "topic": "Gerunds",
+      "theme": "Plans",
+      "stem": "I'm looking forward to ____ you next week.",
+      "options": [
+        "saw",
+        "see",
+        "seen",
+        "seeing"
+      ],
+      "answer": 3,
+      "explanation": "In 'look forward to', 'to' is a preposition, so use a gerund."
+    },
+    {
+      "id": "r1-gerunds-5",
+      "topic": "Gerunds",
+      "theme": "Sports",
+      "stem": "He gave up ____ in the afternoon when it started to rain heavily.",
+      "options": [
+        "run",
+        "ran",
+        "running",
+        "to run"
+      ],
+      "answer": 2,
+      "explanation": "'Give up' is followed by a gerund."
+    },
+    {
+      "id": "r1-gerunds-6",
+      "topic": "Gerunds",
+      "theme": "Health food",
+      "stem": "____ vegetables every day is good for your body.",
+      "options": [
+        "Eat",
+        "Eating",
+        "Ate",
+        "To eaten"
+      ],
+      "answer": 1,
+      "explanation": "A gerund can be the subject of a sentence."
+    },
+    {
+      "id": "r1-relative-clauses-1",
+      "topic": "Relative clauses",
+      "theme": "Family",
+      "stem": "The girl ____ is standing by the door is my cousin.",
+      "options": [
+        "whose",
+        "which",
+        "who",
+        "where"
+      ],
+      "answer": 2,
+      "explanation": "'Who' is the subject relative pronoun for a person."
+    },
+    {
+      "id": "r1-relative-clauses-2",
+      "topic": "Relative clauses",
+      "theme": "Shopping",
+      "stem": "This is the book ____ I bought yesterday.",
+      "options": [
+        "where",
+        "which",
+        "whose",
+        "who"
+      ],
+      "answer": 1,
+      "explanation": "'Which' refers to a thing."
+    },
+    {
+      "id": "r1-relative-clauses-3",
+      "topic": "Relative clauses",
+      "theme": "Jobs",
+      "stem": "I have a friend ____ father is a pilot.",
+      "options": [
+        "who",
+        "which",
+        "whose",
+        "whom"
+      ],
+      "answer": 2,
+      "explanation": "'Whose' shows possession: the friend's father."
+    },
+    {
+      "id": "r1-relative-clauses-4",
+      "topic": "Relative clauses",
+      "theme": "Hometown",
+      "stem": "That is the town ____ my grandparents were born.",
+      "options": [
+        "where",
+        "who",
+        "which",
+        "when"
+      ],
+      "answer": 0,
+      "explanation": "'Where' refers to a place."
+    },
+    {
+      "id": "r1-relative-clauses-5",
+      "topic": "Relative clauses",
+      "theme": "Movies",
+      "stem": "The movie ____ we watched last night was very exciting.",
+      "options": [
+        "whose",
+        "where",
+        "who",
+        "that"
+      ],
+      "answer": 3,
+      "explanation": "'That' can refer to a thing."
+    },
+    {
+      "id": "r1-relative-clauses-6",
+      "topic": "Relative clauses",
+      "theme": "Week",
+      "stem": "Monday is the day ____ I am the busiest.",
+      "options": [
+        "which",
+        "who",
+        "where",
+        "when"
+      ],
+      "answer": 3,
+      "explanation": "'When' refers to a time."
+    },
+    {
+      "id": "r1-conditionals-1",
+      "topic": "Conditionals",
+      "theme": "Dreams",
+      "stem": "If I ____ more time, I would travel around the world.",
+      "options": [
+        "have",
+        "would have",
+        "will have",
+        "had"
+      ],
+      "answer": 3,
+      "explanation": "Unreal present: if + past simple, would + base form."
+    },
+    {
+      "id": "r1-conditionals-2",
+      "topic": "Conditionals",
+      "theme": "Weather",
+      "stem": "If it ____ tomorrow, we will stay at home.",
+      "options": [
+        "rains",
+        "rained",
+        "would rain",
+        "will rain"
+      ],
+      "answer": 0,
+      "explanation": "Real condition: if + present simple, will + base form."
+    },
+    {
+      "id": "r1-conditionals-3",
+      "topic": "Conditionals",
+      "theme": "Exam",
+      "stem": "If she had studied harder, she ____ the exam.",
+      "options": [
+        "would pass",
+        "would have passed",
+        "passed",
+        "will pass"
+      ],
+      "answer": 1,
+      "explanation": "Unreal past: if + past perfect, would have + past participle."
+    },
+    {
+      "id": "r1-conditionals-4",
+      "topic": "Conditionals",
+      "theme": "Wishes",
+      "stem": "I wish I ____ a bigger room.",
+      "options": [
+        "have",
+        "had",
+        "will have",
+        "would have"
+      ],
+      "answer": 1,
+      "explanation": "'I wish' + past simple expresses a present wish."
+    },
+    {
+      "id": "r1-conditionals-5",
+      "topic": "Conditionals",
+      "theme": "Advice",
+      "stem": "If I were you, I ____ that offer.",
+      "options": [
+        "accept",
+        "will accept",
+        "would accept",
+        "accepted"
+      ],
+      "answer": 2,
+      "explanation": "'If I were you' + would + base form gives advice."
+    },
+    {
+      "id": "r1-conditionals-6",
+      "topic": "Conditionals",
+      "theme": "Time",
+      "stem": "You will be late ____ you leave now.",
+      "options": [
+        "unless",
+        "because",
+        "although",
+        "if"
+      ],
+      "answer": 0,
+      "explanation": "'Unless' means 'if not': you will be late if you do not leave now."
+    },
+    {
+      "id": "r1-comparatives-and-superlatives-1",
+      "topic": "Comparatives and superlatives",
+      "theme": "Bags",
+      "stem": "This bag is ____ than that one.",
+      "options": [
+        "more heavy",
+        "heaviest",
+        "heavy",
+        "heavier"
+      ],
+      "answer": 3,
+      "explanation": "Short adjective + -er + than. Heavy becomes heavier."
+    },
+    {
+      "id": "r1-comparatives-and-superlatives-2",
+      "topic": "Comparatives and superlatives",
+      "theme": "Class",
+      "stem": "She is the ____ student in our class.",
+      "options": [
+        "tall",
+        "taller",
+        "tallest",
+        "most tall"
+      ],
+      "answer": 2,
+      "explanation": "'The' + superlative. Tall becomes tallest."
+    },
+    {
+      "id": "r1-comparatives-and-superlatives-3",
+      "topic": "Comparatives and superlatives",
+      "theme": "Tests",
+      "stem": "This question is ____ difficult than the last one.",
+      "options": [
+        "very",
+        "much",
+        "most",
+        "more"
+      ],
+      "answer": 3,
+      "explanation": "Long adjective: more + adjective + than."
+    },
+    {
+      "id": "r1-comparatives-and-superlatives-4",
+      "topic": "Comparatives and superlatives",
+      "theme": "Running",
+      "stem": "My sister can run as ____ as I can.",
+      "options": [
+        "fast",
+        "fastest",
+        "more fast",
+        "faster"
+      ],
+      "answer": 0,
+      "explanation": "as + adjective + as uses the base form."
+    },
+    {
+      "id": "r1-comparatives-and-superlatives-5",
+      "topic": "Comparatives and superlatives",
+      "theme": "Seasons",
+      "stem": "Winter is the ____ season for skiing.",
+      "options": [
+        "better",
+        "best",
+        "well",
+        "good"
+      ],
+      "answer": 1,
+      "explanation": "'The' + superlative. Good becomes best."
+    },
+    {
+      "id": "r1-comparatives-and-superlatives-6",
+      "topic": "Comparatives and superlatives",
+      "theme": "Music",
+      "stem": "Playing the piano is ____ than I thought.",
+      "options": [
+        "most difficult",
+        "so difficult",
+        "more difficult",
+        "difficulter"
+      ],
+      "answer": 2,
+      "explanation": "Long adjective: more + adjective + than."
+    },
+    {
+      "id": "r1-modal-verbs-1",
+      "topic": "Modal verbs",
+      "theme": "School rules",
+      "stem": "You ____ wear a uniform at our school. It's a rule.",
+      "options": [
+        "can",
+        "may",
+        "would",
+        "must"
+      ],
+      "answer": 3,
+      "explanation": "'Must' expresses a rule or strong duty."
+    },
+    {
+      "id": "r1-modal-verbs-2",
+      "topic": "Modal verbs",
+      "theme": "Requests",
+      "stem": "____ you help me carry this box, please?",
+      "options": [
+        "Shall",
+        "Could",
+        "May",
+        "Must"
+      ],
+      "answer": 1,
+      "explanation": "'Could you ...?' is a polite request."
+    },
+    {
+      "id": "r1-modal-verbs-3",
+      "topic": "Modal verbs",
+      "theme": "Childhood",
+      "stem": "She ____ speak three languages when she was ten.",
+      "options": [
+        "can",
+        "could",
+        "may",
+        "must"
+      ],
+      "answer": 1,
+      "explanation": "Past ability: could + base form."
+    },
+    {
+      "id": "r1-modal-verbs-4",
+      "topic": "Modal verbs",
+      "theme": "Trips",
+      "stem": "I ____ to get up early tomorrow for the trip.",
+      "options": [
+        "should",
+        "can",
+        "have",
+        "must"
+      ],
+      "answer": 2,
+      "explanation": "'Have to' expresses necessity. 'Must to' is not used."
+    },
+    {
+      "id": "r1-modal-verbs-5",
+      "topic": "Modal verbs",
+      "theme": "Suggestions",
+      "stem": "____ we go to the museum together? - Yes, let's.",
+      "options": [
+        "Shall",
+        "May",
+        "Must",
+        "Will"
+      ],
+      "answer": 0,
+      "explanation": "'Shall we ...?' makes a suggestion."
+    },
+    {
+      "id": "r1-modal-verbs-6",
+      "topic": "Modal verbs",
+      "theme": "Plans",
+      "stem": "I'm afraid I ____ come to your party. I have another plan.",
+      "options": [
+        "can't",
+        "wouldn't",
+        "shouldn't",
+        "mustn't"
+      ],
+      "answer": 0,
+      "explanation": "'Can't' says it is not possible for me to come."
+    },
+    {
+      "id": "r1-reported-speech-1",
+      "topic": "Reported speech",
+      "theme": "Feelings",
+      "stem": "She said that she ____ tired.",
+      "options": [
+        "be",
+        "being",
+        "is",
+        "was"
+      ],
+      "answer": 3,
+      "explanation": "Reported speech moves the tense back: 'I am' becomes 'she was'."
+    },
+    {
+      "id": "r1-reported-speech-2",
+      "topic": "Reported speech",
+      "theme": "School",
+      "stem": "My teacher asked me ____ I had finished my report.",
+      "options": [
+        "if",
+        "which",
+        "what",
+        "that"
+      ],
+      "answer": 0,
+      "explanation": "A yes/no question is reported with 'if' or 'whether'."
+    },
+    {
+      "id": "r1-reported-speech-3",
+      "topic": "Reported speech",
+      "theme": "Plans",
+      "stem": "He told me that he ____ go the next day.",
+      "options": [
+        "would",
+        "will",
+        "has",
+        "did"
+      ],
+      "answer": 0,
+      "explanation": "'Will' becomes 'would' in reported speech."
+    },
+    {
+      "id": "r1-reported-speech-4",
+      "topic": "Reported speech",
+      "theme": "Rules",
+      "stem": "He told me ____ late again.",
+      "options": [
+        "no be",
+        "not to be",
+        "not be",
+        "don't be"
+      ],
+      "answer": 1,
+      "explanation": "A negative command is reported with tell + someone + not to + base form."
+    },
+    {
+      "id": "r1-reported-speech-5",
+      "topic": "Reported speech",
+      "theme": "Promise",
+      "stem": "My brother promised that he ____ clean the room the next day.",
+      "options": [
+        "will",
+        "can",
+        "shall",
+        "would"
+      ],
+      "answer": 3,
+      "explanation": "'Will' becomes 'would' in reported speech."
+    },
+    {
+      "id": "r1-reported-speech-6",
+      "topic": "Reported speech",
+      "theme": "Class",
+      "stem": "The teacher told us ____ quiet during the test.",
+      "options": [
+        "been",
+        "being",
+        "to be",
+        "be"
+      ],
+      "answer": 2,
+      "explanation": "A command is reported with tell + someone + to + base form."
+    },
+    {
+      "id": "r1-reported-speech-7",
+      "topic": "Reported speech",
+      "theme": "Work",
+      "stem": "He said that he ____ already finished the work when I arrived.",
+      "options": [
+        "have",
+        "was",
+        "had",
+        "has"
+      ],
+      "answer": 2,
+      "explanation": "Finished before a past moment: past perfect (had + past participle)."
+    },
+    {
+      "id": "r1-participles-1",
+      "topic": "Participles",
+      "theme": "Bench",
+      "stem": "The boy ____ on the bench is my brother.",
+      "options": [
+        "sitting",
+        "sat",
+        "sit",
+        "sits"
+      ],
+      "answer": 0,
+      "explanation": "A present participle (-ing) describes an action in progress."
+    },
+    {
+      "id": "r1-participles-2",
+      "topic": "Participles",
+      "theme": "Movies",
+      "stem": "I was ____ by the long movie.",
+      "options": [
+        "bore",
+        "bored",
+        "boring",
+        "bores"
+      ],
+      "answer": 1,
+      "explanation": "Use -ed for the person who feels it (bored)."
+    },
+    {
+      "id": "r1-participles-3",
+      "topic": "Participles",
+      "theme": "Kitchen",
+      "stem": "The ____ glass was lying on the floor.",
+      "options": [
+        "breaking",
+        "break",
+        "broken",
+        "broke"
+      ],
+      "answer": 2,
+      "explanation": "A past participle describes a thing that has had an action done to it."
+    },
+    {
+      "id": "r1-participles-4",
+      "topic": "Participles",
+      "theme": "Books",
+      "stem": "The story was so ____ that I couldn't stop reading.",
+      "options": [
+        "excited",
+        "exciting",
+        "excite",
+        "excites"
+      ],
+      "answer": 1,
+      "explanation": "Use -ing for the thing that causes the feeling (exciting)."
+    },
+    {
+      "id": "r1-participles-5",
+      "topic": "Participles",
+      "theme": "Languages",
+      "stem": "English is a language ____ in many countries.",
+      "options": [
+        "speaking",
+        "spoke",
+        "speak",
+        "spoken"
+      ],
+      "answer": 3,
+      "explanation": "'Spoken' (past participle) means 'that is spoken'."
+    },
+    {
+      "id": "r1-participles-6",
+      "topic": "Participles",
+      "theme": "News",
+      "stem": "She was ____ when she heard the good news.",
+      "options": [
+        "surprised",
+        "surprising",
+        "surprise",
+        "surprises"
+      ],
+      "answer": 0,
+      "explanation": "Use -ed for the person who feels it (surprised)."
+    },
+    {
+      "id": "r1-prepositions-1",
+      "topic": "Prepositions",
+      "theme": "Dates",
+      "stem": "My birthday is ____ April 5th.",
+      "options": [
+        "in",
+        "on",
+        "by",
+        "at"
+      ],
+      "answer": 1,
+      "explanation": "Use 'on' with a specific date."
+    },
+    {
+      "id": "r1-prepositions-2",
+      "topic": "Prepositions",
+      "theme": "Morning",
+      "stem": "I usually get up ____ six o'clock.",
+      "options": [
+        "to",
+        "on",
+        "in",
+        "at"
+      ],
+      "answer": 3,
+      "explanation": "Use 'at' with a clock time."
+    },
+    {
+      "id": "r1-prepositions-3",
+      "topic": "Prepositions",
+      "theme": "Home",
+      "stem": "I have lived here ____ 2015.",
+      "options": [
+        "since",
+        "during",
+        "for",
+        "from"
+      ],
+      "answer": 0,
+      "explanation": "'Since' + a starting point in time."
+    },
+    {
+      "id": "r1-prepositions-4",
+      "topic": "Prepositions",
+      "theme": "Study",
+      "stem": "She is interested ____ science and history.",
+      "options": [
+        "on",
+        "with",
+        "in",
+        "at"
+      ],
+      "answer": 2,
+      "explanation": "The phrase is 'interested in'."
+    },
+    {
+      "id": "r1-prepositions-5",
+      "topic": "Prepositions",
+      "theme": "Deadlines",
+      "stem": "Please finish this report ____ Monday. It's due then.",
+      "options": [
+        "until",
+        "in",
+        "since",
+        "by"
+      ],
+      "answer": 3,
+      "explanation": "'By' means 'no later than' a deadline."
+    },
+    {
+      "id": "r1-prepositions-6",
+      "topic": "Prepositions",
+      "theme": "Pets",
+      "stem": "The cat jumped ____ the table and ate my fish.",
+      "options": [
+        "among",
+        "between",
+        "onto",
+        "into"
+      ],
+      "answer": 2,
+      "explanation": "'Onto' shows movement to the top of a surface."
+    }
+  ]
+}

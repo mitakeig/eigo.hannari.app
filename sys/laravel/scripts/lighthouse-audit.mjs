@@ -21,17 +21,23 @@ function audit(path, name) {
     execFileSync(
         'npx',
         [
-            '--yes', 'lighthouse', base + path,
+            '--yes',
+            'lighthouse',
+            base + path,
             ...(cookie ? [`--extra-headers=${headersFile}`] : []),
-            '--only-categories=accessibility,best-practices', '--output=json', `--output-path=${file}`,
-            '--quiet', '--chrome-flags=--headless=new',
+            '--only-categories=accessibility,best-practices',
+            '--output=json',
+            `--output-path=${file}`,
+            '--quiet',
+            '--chrome-flags=--headless=new',
         ],
         { stdio: 'inherit', shell: true },
     );
     const report = JSON.parse(readFileSync(file, 'utf8'));
     const scores = Object.fromEntries(Object.values(report.categories).map((c) => [c.id, Math.round(c.score * 100)]));
     const failing = Object.values(report.audits).filter(
-        (a) => a.score !== null && a.score < 1 && a.scoreDisplayMode !== 'informative' && a.scoreDisplayMode !== 'manual',
+        (a) =>
+            a.score !== null && a.score < 1 && a.scoreDisplayMode !== 'informative' && a.scoreDisplayMode !== 'manual',
     );
     console.log(`\n${path}  ${JSON.stringify(scores)}`);
     for (const a of failing) console.log(`  - ${a.id}: ${a.title}`);
@@ -49,7 +55,12 @@ await page.waitForURL(`${base}/`);
 // Lighthouse launches its own Chrome: hand it the session cookie (never printed or stored).
 cookie = (await context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
 writeFileSync(headersFile, JSON.stringify({ Cookie: cookie }));
-for (const [path, name] of [['/', 'home'], ['/tower', 'tower'], ['/review', 'review'], ['/settings', 'settings']]) {
+for (const [path, name] of [
+    ['/', 'home'],
+    ['/tower', 'tower'],
+    ['/review', 'review'],
+    ['/settings', 'settings'],
+]) {
     take(audit(path, name));
 }
 await browser.close();

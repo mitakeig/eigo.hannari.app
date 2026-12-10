@@ -58,6 +58,14 @@ tmp/
 *.log
 
 # --- Local tooling ---
+/.cargo/config.local.toml
+/.vite
+/public/hot
+.env.backup
+/.codex
+/.cursor/
+/.nova
+/.zed
 .claude/settings.local.json
 .claude/projects/
 .vscode/

@@ -30,6 +30,8 @@ export default defineConfig({
         // Overridden in the dev container (deploy/compose.dev.yml) so the host browser can reach Vite.
         host: process.env.VITE_HOST ?? 'localhost',
         origin: process.env.VITE_ORIGIN,
+        // laravel-vite-plugin restricts CORS to `origin` when it is set, which would block the page on :8000.
+        cors: { origin: /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/ },
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
         watch: { ignored: ['**/storage/**', '**/target/**'], usePolling: process.env.VITE_USE_POLLING === 'true' },
     },

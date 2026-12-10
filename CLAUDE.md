@@ -130,7 +130,7 @@ The repo root holds only `doc/`, `sys/`, `CLAUDE.md`, `.gitignore` and `.github/
 - Backend: Laravel Rust (Axum, Tokio, SQLx), PostgreSQL 17.
 - Frontend: Inertia v3, React, TypeScript, Tailwind, Vite; `vite-plugin-pwa`. No SSR. Charts are hand-written SVG.
 - Local dev: either on the host (`make db-up` + `make dev`) or fully in Docker (`make up`; `sys/deploy/compose.dev.yml`, profile `full`). In containers `node_modules` and `target` are named volumes, so host and container artifacts never mix. Docker Desktop on Windows does not forward file-change events, so Vite uses polling there and Rust changes may need `docker compose restart app`.
-- Infra: Docker Compose + Traefik v3 + Cloudflare (zone `hannari.app`). No image registry: build on the admin's PC, `docker save | ssh docker load`, then `deploy.sh <tag>` on the VPS.
+- Infra: Docker Compose + Traefik v3 + Cloudflare (zone `hannari.app`). No image registry: build on the admin's PC, `docker save | ssh docker load`, then `deploy.sh <sha>` on the VPS (it runs `migrate --force`, switches the app, checks `/up`, restores on failure). Runbook: `doc/runbook/deploy.md` (local only). The prod image is built from `sys/laravel` with `sys/deploy/Dockerfile`; `compose.prod.yml` and `deploy.sh` are git-ignored.
 - Tests: `cargo test` (`#[laravel::test]`), `cargo clippy --all-targets`, `npm run check`, Playwright.
 
 ## Commands
@@ -146,6 +146,8 @@ make dev             # = laravel dev (app on the host; needs Rust + Node)
 make up              # everything in containers (PostgreSQL + app + Vite): http://localhost:8000
 make down            # stop the containers (data kept); make logs / make sh for the app container
 make db-reset        # wipe containers and volumes (DB data, node_modules, target)
+make image           # production image eigo:local (IMAGE_TAG=<40-char sha> for a release)
+make image-run       # smoke-test that image against the local DB (http://localhost:8080)
 make test            # cargo test + npm run check + types:check
 make lint            # cargo fmt --check + clippy -D warnings
 make build           # production build (npm run build + cargo build --release)

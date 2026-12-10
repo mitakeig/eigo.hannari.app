@@ -11,7 +11,7 @@
 ### 8.1 共通
 
 - [ ] レイアウト: 下部ナビ（Home / Tower / Review）。Question は全画面（ナビなし）
-- [ ] Inertia ページ: `resources/js/pages/{Home,Question,Tower,Review,Settings}.tsx`
+- [ ] Inertia ページ: `sys/laravel/resources/js/pages/{Home,Question,Tower,Review,Settings}.tsx`
 - [ ] 回答だけ `fetch` で JSON（ページ遷移なし）。失敗時は再送できる表示
 
 ### 8.2 Home

@@ -4,6 +4,8 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 ## Project Layout
 
+The Laravel for Rust app lives in `sys/laravel/`. Run `cargo`, `npm`, `laravel` and the skills' `node ../agents/skills/...` scripts from that directory. This file and the skills live in `sys/agents/`, Docker files in `sys/deploy/`, and the `Makefile` in `sys/` (it runs the commands in `laravel/`). Paths below are relative to `sys/laravel/`.
+
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
 - `src/http/handlers/` — Request handlers organized by resource.
@@ -36,7 +38,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 ## Skills
 
-Load the relevant skill under `.agents/skills/` when working on these areas:
+Load the relevant skill under `agents/skills/` when working on these areas:
 
 - `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Rust style.
 - `database-and-models` — Models, typed queries, relationships, forward-only migrations, schema builder, and factories.

@@ -27,8 +27,10 @@ export default defineConfig({
         tailwindcss(),
     ]),
     server: {
-        host: 'localhost',
+        // Overridden in the dev container (deploy/compose.dev.yml) so the host browser can reach Vite.
+        host: process.env.VITE_HOST ?? 'localhost',
+        origin: process.env.VITE_ORIGIN,
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
-        watch: { ignored: ['**/storage/**', '**/target/**'] },
+        watch: { ignored: ['**/storage/**', '**/target/**'], usePolling: process.env.VITE_USE_POLLING === 'true' },
     },
 });

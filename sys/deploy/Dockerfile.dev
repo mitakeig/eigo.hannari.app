@@ -1,0 +1,15 @@
+# Development image: Rust toolchain + Node.js. The source is bind-mounted at /app (see compose.dev.yml);
+# nothing from the repo is copied in. Not used for production (see the production Dockerfile in Step 02).
+FROM rust:1.100-bookworm
+
+ARG NODE_VERSION=22.23.5
+RUN curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
+    | tar -xJ -C /usr/local --strip-components=1 \
+    && node --version && npm --version
+
+COPY dev-entrypoint.sh /usr/local/bin/dev-entrypoint.sh
+RUN chmod +x /usr/local/bin/dev-entrypoint.sh
+
+WORKDIR /app
+ENTRYPOINT ["dev-entrypoint.sh"]
+CMD ["npm", "run", "dev"]

@@ -1,4 +1,6 @@
 # === This repository is PUBLIC (github.com/mitakeig). Nothing below may be committed. ===
+# Layout: doc/ (documents) and sys/ (laravel/ = the app, deploy/ = Docker and server files, agents/ = AI skills).
+# Patterns containing "/" are relative to this file, so system paths start with sys/.
 
 # --- Secrets and environment ---
 .env
@@ -15,18 +17,16 @@ credentials*.json
 *service-account*.json
 
 # --- Server / infrastructure (VPS, Traefik, Cloudflare, backups) ---
-deploy/compose.prod.yml
-deploy/deploy.sh
-deploy/backup/
-deploy/traefik/
-deploy/.env*
-!deploy/.env.example
+sys/deploy/compose.prod.yml
+sys/deploy/deploy.sh
+sys/deploy/backup/
+sys/deploy/traefik/
+sys/deploy/.env*
+!sys/deploy/.env.example
 backups/
 *.dump
 *.sql.gz
 *.sql
-!migrations/*.sql
-!db/migrations/*.sql
 !**/testdata/*.sql
 
 # --- Runbooks and operation records (server procedures, real operation logs) ---
@@ -51,21 +51,21 @@ storage/
 # --- Build output and dependencies ---
 target/
 node_modules/
-public/build/
-bootstrap/ssr/
+sys/laravel/public/build/
+sys/laravel/public/hot
+sys/laravel/bootstrap/ssr/
 dist/
 tmp/
 *.log
 
 # --- Local tooling ---
-/.cargo/config.local.toml
-/.vite
-/public/hot
+sys/laravel/.cargo/config.local.toml
+.vite/
 .env.backup
-/.codex
-/.cursor/
-/.nova
-/.zed
+.codex/
+.cursor/
+.nova/
+.zed/
 .claude/settings.local.json
 .claude/projects/
 .vscode/

@@ -10,7 +10,7 @@
 | バックエンド | Go（chi + Huma）+ SQLite/Postgres | **Laravel Rust 0.3.0（公式ベータ、2026-12-08 公開。Axum + Tokio + SQLx）+ PostgreSQL 17** |
 | フロントエンド | Next.js PWA | **Laravel Rust 標準の Inertia v3 + React + TypeScript + Tailwind**（スターターキット）に **PWA を重ねる**（D-1） |
 | 認証 | 2 アカウント・パスワード・長いセッション | 標準の認証機能を使い、**自己登録は閉じる**。アカウントは管理者が CLI で作成（生徒 1・管理者 1） |
-| 学習ロジック | API 内 | **フレームワークから独立した純 Rust モジュール `src/learning/`**（公式構成ではなく本計画の独自モジュール）。ベータの破壊的変更に備え、ここだけは単体で保てるようにする。DB 接着は公式の `src/actions/`（役割は Step 01.4 で確認） |
+| 学習ロジック | API 内 | **フレームワークから独立した純 Rust モジュール `sys/laravel/src/learning/`**（公式構成ではなく本計画の独自モジュール）。ベータの破壊的変更に備え、ここだけは単体で保てるようにする。DB 接着は公式の `sys/laravel/src/actions/`（役割は Step 01.4 で確認） |
 | デプロイ | Docker + Traefik | skyers と同じ。PC でイメージをビルド → `docker save \| ssh docker load` → VPS で `deploy.sh` |
 | API | `/api/*` の一覧 | 画面は Inertia のページ、操作（回答・開始など）は `routes/api.rs` の JSON（D-1 参照） |
 
@@ -94,4 +94,4 @@
 | D-6 | 初期問題 | 既存 `eiken-kpop-quiz-batch1.json`（10 問）＋基礎問題を追加。診断 30 問に足りないぶんの作成 | 06, 07 |
 | D-7 | Laravel Rust のベータ版アップグレード方針 | 0.3.0 に完全固定。更新は各 Step の区切りで、変更履歴を読んでから専用ブランチで行う（機能追加と同じブランチで行わない） | 全体 |
 | D-9 | Laravel Rust の公式リポジトリの所在 | **解決**: `laravel/rust-framework`（`cargo metadata` の `repository`）。変更履歴は同梱の `docs/upgrade.md` | 01 |
-| D-8 | 本番配布（Docker 化）が公式ドキュメントにない | 自前 Dockerfile（node → rust → debian-slim）。**Step 01 で単一バイナリ + `public/` `resources/views/` `storage/` で動くことを確認済み**（実現可） | 01, 02 |
+| D-8 | 本番配布（Docker 化）が公式ドキュメントにない | 自前 Dockerfile（node → rust → debian-slim）。**Step 01 で単一バイナリ + `sys/laravel/public/` `sys/laravel/resources/views/` `sys/laravel/storage/` で動くことを確認済み**（実現可） | 01, 02 |

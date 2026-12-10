@@ -1,0 +1,63 @@
+# Local development. Credentials here are for localhost only and are not secrets.
+#
+#   make db-up   PostgreSQL only (run the app on the host with `make dev`)
+#   make up      PostgreSQL + the app in containers (no Rust/Node needed on the host)
+name: eigo
+
+services:
+    postgres:
+        image: postgres:17
+        container_name: eigo-pg-dev
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: eigo
+        ports:
+            - '127.0.0.1:5432:5432'
+        volumes:
+            - eigo-pg-dev:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres -d eigo']
+            interval: 3s
+            timeout: 3s
+            retries: 20
+
+    # Rust server (rebuilds on change), queue worker and Vite dev server: `npm run dev`.
+    app:
+        profiles: ['full']
+        build:
+            context: .
+            dockerfile: Dockerfile.dev
+        container_name: eigo-app-dev
+        depends_on:
+            postgres:
+                condition: service_healthy
+        environment:
+            APP_ENV: local
+            APP_DEBUG: 'true'
+            APP_URL: http://localhost:8000
+            DATABASE_URL: postgres://postgres:postgres@postgres:5432/eigo
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: '8000'
+            VITE_HOST: 0.0.0.0
+            VITE_ORIGIN: http://localhost:5173
+            # Docker Desktop on Windows does not forward file-change events into containers.
+            VITE_USE_POLLING: 'true'
+        ports:
+            - '127.0.0.1:8000:8000'
+            - '127.0.0.1:5173:5173'
+        volumes:
+            - ../laravel:/app
+            # Linux-only artifacts stay in volumes so they never mix with the host's node_modules/target.
+            - eigo-node-modules:/app/node_modules
+            - eigo-target:/app/target
+            - eigo-cargo:/usr/local/cargo/registry
+            - eigo-cargo-git:/usr/local/cargo/git
+
+volumes:
+    eigo-pg-dev:
+    eigo-node-modules:
+    eigo-target:
+    eigo-cargo:
+    eigo-cargo-git:

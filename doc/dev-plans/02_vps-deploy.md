@@ -1,0 +1,34 @@
+# Step 02 — VPS・ドメイン・空アプリの公開
+
+**フェーズ:** Phase 0　**依存:** 01
+
+## ゴール
+
+`https://eigo.hannari.app` で、ログイン画面だけの空アプリが HTTPS で公開される。以後の Step は完了ごとに同じ経路で本番へ反映できる。
+
+## タスク
+
+### 2.1 Dockerfile（公式に記載なし。D-8）
+
+- [ ] `deploy/Dockerfile` マルチステージ: ① `node` で `npm ci && npm run build` → ② `rust:1.99` で `cargo build --release`（`cargo-chef` か BuildKit キャッシュで依存をキャッシュ）→ ③ `debian:bookworm-slim`（バイナリ + `public/build` + `resources/views`）。非 root で実行
+- [ ] `.dockerignore`: `target/`, `node_modules/`, `.env*`
+- [ ] 本番で `APP_ENV=production`, `APP_DEBUG=false`。`APP_KEY` は VPS の `.env` にのみ置く
+- [ ] ヘルスチェック: `/up`
+
+### 2.2 本番構成（skyers と同じ流儀）
+
+- [ ] `deploy/compose.prod.yml`: `app` + `postgres:17`（外部非公開、名前付きボリューム）、Traefik ラベル（`eigo.hannari.app`、Let's Encrypt）。VPS の `~/traefik/hannari.app/eigo/compose.yml` に置く
+- [ ] `deploy/deploy.sh <tag>`: `docker load` 済みイメージで起動 → **マイグレーション実行（`laravel migrate` 相当をコンテナ内で）** → ヘルスチェック → 失敗時は直前のタグへロールバック
+- [ ] `deploy/.env.example`（値は書かない）
+- [ ] Cloudflare: `eigo` の DNS レコード（Proxied）。skyers で使ったゾーン設定を流用
+- [ ] 配布手順: PC で `docker build` → `docker save | ssh <vps> docker load` → VPS で `deploy.sh <tag>`（GitHub に VPS の鍵を置かない）
+
+### 2.3 runbook
+
+- [ ] `doc/runbook/deploy.md`（初回構築・通常デプロイ・ロールバック）。skyers の `deploy.md` を雛形にする
+
+## 完了条件
+
+- `https://eigo.hannari.app/up` が 200、証明書が有効
+- イメージの再配布 → 反映 → 意図的な失敗でのロールバックを 1 回ずつ確認
+- Postgres のポートが外部から閉じている

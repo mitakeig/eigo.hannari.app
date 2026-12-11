@@ -15,16 +15,16 @@ function csrfToken(): string {
     return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
 }
 
-export async function api<T>(path: string, body?: unknown): Promise<T> {
-    const post = body !== undefined;
+export async function api<T>(path: string, body?: unknown, method?: 'PUT' | 'DELETE'): Promise<T> {
+    const post = body !== undefined || method !== undefined;
     const response = await fetch(path, {
-        method: post ? 'POST' : 'GET',
+        method: method ?? (post ? 'POST' : 'GET'),
         credentials: 'same-origin',
         headers: {
             Accept: 'application/json',
             ...(post ? { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() } : {}),
         },
-        body: post ? JSON.stringify(body) : undefined,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const data = (await response.json().catch(() => ({}))) as { message?: string; errors?: Record<string, string[]> };
     if (!response.ok) {
@@ -44,7 +44,7 @@ export interface Question {
 
 export interface Round {
     round_id: number;
-    mode: 'round' | 'diagnostic';
+    mode: 'round' | 'diagnostic' | 'boss';
     total: number;
     answered: number;
     correct: number;
@@ -61,9 +61,15 @@ export interface AnswerResult {
     answered: number;
     total: number;
     round_complete: boolean;
+    /** Only for a finished boss round. */
+    cleared: boolean | null;
 }
 
-export type RoundKind = { kind?: 'normal' } | { kind: 'drill'; topic_id: number } | { kind: 'review' };
+export type RoundKind =
+    | { kind?: 'normal' }
+    | { kind: 'drill'; topic_id: number }
+    | { kind: 'review' }
+    | { kind: 'boss' };
 
 export const startRound = (kind: RoundKind = {}) => api<Round>('/api/rounds', kind);
 export const startDiagnostic = () => api<Round>('/api/diagnostic', {});
@@ -76,6 +82,14 @@ export interface TopicLine {
     percent: number | null;
 }
 
+export interface Boss {
+    state: 'locked' | 'ready' | 'in_progress' | 'done' | 'not_enough';
+    total: number | null;
+    answered: number | null;
+    correct: number | null;
+    cleared: boolean | null;
+}
+
 export interface Today {
     date: string;
     rounds_done: number;
@@ -85,6 +99,7 @@ export interface Today {
     due_reviews: number;
     weak_topics: TopicLine[];
     building_now: TopicLine | null;
+    boss: Boss;
     open_round: { round_id: number; answered: number; total: number } | null;
     has_questions: boolean;
     target_level: string;

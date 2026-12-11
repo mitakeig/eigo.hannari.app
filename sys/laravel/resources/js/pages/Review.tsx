@@ -77,6 +77,13 @@ export default function Review({ review }: { review: ReviewOverview }) {
                 <p className="mt-6 text-center text-muted">No mistakes are waiting. Keep going!</p>
             )}
 
+            <Link
+                href="/school"
+                className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border-2 border-brand font-semibold text-brand"
+            >
+                Add a mistake from a school test
+            </Link>
+
             {review.due_count > 0 ? (
                 <Link
                     href="/round?kind=review"

@@ -8,7 +8,7 @@ use serde_json::json;
 
 use crate::actions::questions::{self as review, QuestionFields};
 use crate::content::{Issue, parse_batch};
-use crate::models::{Question, QuestionStatus, Topic};
+use crate::models::{Question, QuestionSource, QuestionStatus, Topic};
 
 pub const INDEX_PATH: &str = "/admin";
 /// The most rows one list page shows (the question bank is small).
@@ -31,6 +31,15 @@ struct Row {
     external_id: Option<String>,
 }
 
+/// A school question belongs to one student and is private to her: the admin screens act as if it
+/// did not exist (404), whatever its id.
+fn bank_only(question: &Question) -> laravel::Result<()> {
+    if question.source != QuestionSource::Bank {
+        laravel::abort!(404);
+    }
+    Ok(())
+}
+
 async fn topics() -> laravel::Result<Vec<Topic>> {
     Topic::query().order_by(Topic::sort_order.asc()).get().await
 }
@@ -39,7 +48,7 @@ pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
     let topics = topics().await?;
     let names: HashMap<u64, String> = topics.iter().map(|t| (t.id, t.name.clone())).collect();
 
-    let mut query = Question::query();
+    let mut query = Question::query().filter(Question::bank());
     if let Some(topic) = filters.topic {
         query = query.filter(Question::topic_id.eq(topic));
     }
@@ -66,7 +75,7 @@ pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
         .collect();
 
     // Filter choices and totals come from the whole bank, not the filtered list.
-    let all = Question::query().get().await?;
+    let all = Question::query().filter(Question::bank()).get().await?;
     let mut batches: Vec<String> = all.iter().filter_map(|q| q.batch.clone()).collect();
     batches.sort();
     batches.dedup();
@@ -89,6 +98,7 @@ pub async fn index(Query(filters): Query<Filters>) -> laravel::Result<Page> {
 }
 
 pub async fn edit(question: Question) -> laravel::Result<Page> {
+    bank_only(&question)?;
     let topics = topics().await?;
     Ok(inertia::render(
         "admin/QuestionEdit",
@@ -131,6 +141,7 @@ fn problems(form: &EditForm, topic_name: &str) -> Vec<Issue> {
 }
 
 pub async fn update(mut question: Question, Valid(form): Valid<EditForm>) -> laravel::Result<Redirect> {
+    bank_only(&question)?;
     let Some(topic) = Topic::find(form.topic_id).await? else {
         invalid!(topic_id => "Choose one of the topics.");
     };
@@ -185,6 +196,7 @@ fn require_confirmed(confirm: &Confirm) -> laravel::Result<()> {
 }
 
 pub async fn approve(mut question: Question, Valid(confirm): Valid<Confirm>) -> laravel::Result<Redirect> {
+    bank_only(&question)?;
     require_confirmed(&confirm)?;
     let message = if review::approve(&mut question).await? {
         "Approved. Students can now get this question."
@@ -195,12 +207,14 @@ pub async fn approve(mut question: Question, Valid(confirm): Valid<Confirm>) -> 
 }
 
 pub async fn retire(mut question: Question) -> laravel::Result<Redirect> {
+    bank_only(&question)?;
     review::retire(&mut question).await?;
     Ok(Redirect::back().with("status", "Retired. Students no longer get this question."))
 }
 
 /// Copies the question as a new draft and retires the old one.
 pub async fn replace(mut question: Question) -> laravel::Result<Redirect> {
+    bank_only(&question)?;
     let copy = review::replace_with_copy(&mut question).await?;
     Ok(Redirect::to(format!("{INDEX_PATH}/questions/{}", copy.id)).with(
         "status",
@@ -239,6 +253,7 @@ pub async fn bulk_approve(Valid(form): Valid<BulkApprove>) -> laravel::Result<Re
     }
     let drafts = Question::query()
         .filter(Question::id.is_in(form.ids))
+        .filter(Question::bank())
         .filter(Question::status.eq(QuestionStatus::Draft))
         .get()
         .await?;
@@ -265,6 +280,7 @@ pub async fn batch_approve(Valid(form): Valid<BatchApprove>) -> laravel::Result<
     })?;
     let drafts = Question::query()
         .filter(Question::batch.eq(form.batch.as_str()))
+        .filter(Question::bank())
         .filter(Question::status.eq(QuestionStatus::Draft))
         .get()
         .await?;

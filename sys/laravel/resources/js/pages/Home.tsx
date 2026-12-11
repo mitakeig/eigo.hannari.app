@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 
 import StudentShell from '../components/StudentShell';
-import type { Today } from '../lib/api';
+import type { Boss, Today } from '../lib/api';
 
 function Ring({ done, goal }: { done: number; goal: number }) {
     const r = 34;
@@ -27,6 +27,23 @@ function Ring({ done, goal }: { done: number; goal: number }) {
             </text>
         </svg>
     );
+}
+
+function bossText(boss: Boss): string {
+    switch (boss.state) {
+        case 'ready':
+            return `${boss.total} questions from this week’s mistakes.`;
+        case 'in_progress':
+            return `${boss.answered} of ${boss.total} done.`;
+        case 'done':
+            return boss.cleared
+                ? `Cleared! ${boss.correct} of ${boss.total} right.`
+                : `Good try: ${boss.correct} of ${boss.total} right. They will come back.`;
+        case 'not_enough':
+            return 'Not enough mistakes this week for a boss round. Nice!';
+        default:
+            return 'Opens on Saturday: a mini-exam built from your own mistakes.';
+    }
 }
 
 export default function Home({ today }: { today: Today }) {
@@ -118,7 +135,15 @@ export default function Home({ today }: { today: Today }) {
                 <div className="flex items-center justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold">Saturday boss round</h2>
-                        <p className="text-muted">Coming soon: a mini-exam built from your own mistakes.</p>
+                        <p className="text-muted">{bossText(today.boss)}</p>
+                        {(today.boss.state === 'ready' || today.boss.state === 'in_progress') && (
+                            <Link
+                                href="/round?kind=boss"
+                                className="mt-2 flex min-h-12 items-center font-semibold text-brand underline"
+                            >
+                                {today.boss.state === 'ready' ? 'Start the boss round' : 'Continue the boss round'}
+                            </Link>
+                        )}
                     </div>
                     <Link
                         href="/review"

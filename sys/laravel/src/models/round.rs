@@ -10,9 +10,11 @@ use crate::models::{Question, User};
 pub enum RoundMode {
     Round,
     Diagnostic,
+    /// The weekend boss round (Step 12): 5–10 questions from the week's mistakes.
+    Boss,
 }
 
-/// A set of questions given to one student: a round of 5, or the 30-question diagnostic.
+/// A set of questions given to one student: a round of 5, the 30-question diagnostic, or the boss round.
 #[model]
 pub struct Round {
     pub id: u64,
@@ -31,6 +33,7 @@ pub enum RoundSlot {
     Review,
     Strong,
     Filler,
+    Boss,
 }
 
 #[model(table = "round_questions")]

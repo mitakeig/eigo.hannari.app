@@ -75,6 +75,12 @@ const MATRIX: &[Row] = &[
     row("GET", "/api/review/due", LOGIN, Ok, NotFound),
     row("POST", "/api/diagnostic", LOGIN, Status(409), NotFound),
     row("GET", "/api/tower", LOGIN, Ok, NotFound),
+    // School-test mistakes (student only). An empty form is rejected; a question that is not the
+    // student's own (here a bank question) answers 404 on delete.
+    row("GET", "/school", LOGIN, Ok, NotFound),
+    row("POST", "/api/school-mistakes", LOGIN, Invalid, NotFound),
+    row("PUT", "/api/school-mistakes/{question}", LOGIN, Invalid, NotFound),
+    row("DELETE", "/api/school-mistakes/{question}", LOGIN, NotFound, NotFound),
     // Admin area: admin only; the student gets a 404 so the page's existence is not revealed.
     row("GET", "/admin", LOGIN, NotFound, Ok),
     row("GET", "/admin/import", LOGIN, NotFound, Ok),
@@ -142,6 +148,8 @@ async fn request(app: &Application, row: &Row, who: Option<&app::models::User>) 
         ("POST", Some(user)) => app.post(uri).json(&empty).acting_as(user).await,
         ("PUT", None) => app.put(uri).json(&empty).await,
         ("PUT", Some(user)) => app.put(uri).json(&empty).acting_as(user).await,
+        ("DELETE", None) => app.delete(uri).await,
+        ("DELETE", Some(user)) => app.delete(uri).acting_as(user).await,
         (method, _) => panic!("add {method} to the matrix runner"),
     }
 }

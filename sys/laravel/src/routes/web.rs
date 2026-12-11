@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::admin::{import, questions};
-use crate::http::handlers::{api, auth, home, student};
+use crate::http::handlers::{api, auth, home, school, student};
 use crate::http::middleware::require_role;
 use crate::models::Role;
 
@@ -27,6 +27,11 @@ pub fn routes(route: &mut Router) {
             route.get("/round", student::round);
             route.get("/settings", student::settings);
             route.put("/settings", student::update_settings);
+
+            route.get("/school", school::show);
+            route.post("/api/school-mistakes", school::create);
+            route.put("/api/school-mistakes/{question}", school::update);
+            route.delete("/api/school-mistakes/{question}", school::destroy);
 
             route.get("/api/today", api::today);
             route.post("/api/rounds", api::start_round);

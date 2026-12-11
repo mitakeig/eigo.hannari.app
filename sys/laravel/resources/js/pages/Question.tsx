@@ -13,6 +13,7 @@ function kindFromUrl(): RoundKind {
     const topic = Number(params.get('topic'));
     if (params.get('kind') === 'drill' && topic > 0) return { kind: 'drill', topic_id: topic };
     if (params.get('kind') === 'review') return { kind: 'review' };
+    if (params.get('kind') === 'boss') return { kind: 'boss' };
     return {};
 }
 
@@ -27,6 +28,7 @@ export default function Question() {
     const [sending, setSending] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
     const [today, setToday] = useState<Today | null>(null);
+    const [cleared, setCleared] = useState<boolean | null>(null);
     const shownAt = useRef(Date.now());
     const loaded = useRef(false);
     const nextButton = useRef<HTMLButtonElement>(null);
@@ -79,6 +81,7 @@ export default function Question() {
             const r = await sendAnswer(round.round_id, round.questions[index].id, option, Date.now() - shownAt.current);
             setResult(r);
             setAnswered(r.answered);
+            if (r.cleared !== null) setCleared(r.cleared);
             if (!r.repeated && r.is_correct) setCorrect((n) => n + 1);
             setPhase('feedback');
         } catch {
@@ -133,7 +136,16 @@ export default function Question() {
         const left = today ? today.goal - today.rounds_done : null;
         return (
             <Page>
-                <h1 className="mt-16 text-3xl font-bold">Round complete</h1>
+                <h1 className="mt-16 text-3xl font-bold">
+                    {round.mode === 'boss' ? (cleared ? 'Boss cleared!' : 'Good try!') : 'Round complete'}
+                </h1>
+                {round.mode === 'boss' && (
+                    <p className="mt-2 text-muted">
+                        {cleared
+                            ? 'You turned this week’s mistakes into wins.'
+                            : 'These questions will keep coming back until they stick.'}
+                    </p>
+                )}
                 <p className="mt-3 text-2xl">
                     {correct} of {round.total} correct
                 </p>

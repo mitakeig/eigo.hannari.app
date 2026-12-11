@@ -107,6 +107,7 @@ fn changed_fields(existing: &Question, new: &ValidQuestion, new_topic_id: u64) -
 
 async fn existing_by_id(batch: &str) -> laravel::Result<HashMap<String, Question>> {
     Ok(Question::query()
+        .filter(Question::bank())
         .filter(Question::batch.eq(batch))
         .get()
         .await?

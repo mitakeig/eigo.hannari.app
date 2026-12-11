@@ -42,6 +42,8 @@ pub enum Slot {
     Strong,
     /// Fallback fill, or a diagnostic question.
     Filler,
+    /// A question of the weekend boss round (see `boss`).
+    Boss,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

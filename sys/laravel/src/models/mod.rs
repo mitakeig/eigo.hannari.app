@@ -9,7 +9,7 @@ mod user;
 
 pub use attempt::{Attempt, AttemptMode};
 pub use daily_progress::DailyProgress;
-pub use question::{Question, QuestionStatus};
+pub use question::{Question, QuestionSource, QuestionStatus};
 pub use review_item::ReviewItem;
 pub use round::{Round, RoundMode, RoundQuestion, RoundSlot};
 pub use setting::Setting;

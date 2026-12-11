@@ -12,6 +12,7 @@ use laravel::model::{create, update};
 use laravel::time::Timestamp;
 use serde::Serialize;
 
+use crate::learning::boss::{self, BossInput, BossState, Mistake};
 use crate::learning::mastery::{self, Status, TopicAttempt, TopicMastery};
 use crate::learning::review::{self, ReviewOutcome};
 use crate::learning::selection::{self, Candidate, Pick, RoundInput, Slot};
@@ -29,11 +30,11 @@ const DEFAULT_GOAL: i16 = 3;
 /// A review round holds at most this many due items (the rest wait for the next one).
 pub const MAX_REVIEW_ROUND: usize = 10;
 
-fn timestamp_of(day: Day) -> Timestamp {
+pub(crate) fn timestamp_of(day: Day) -> Timestamp {
     Timestamp::from_second(day.start_unix_seconds()).expect("a day is inside the timestamp range")
 }
 
-fn now() -> Timestamp {
+pub(crate) fn now() -> Timestamp {
     laravel::now().timestamp()
 }
 
@@ -51,6 +52,7 @@ fn slot_of(slot: Slot) -> RoundSlot {
         Slot::Review => RoundSlot::Review,
         Slot::Strong => RoundSlot::Strong,
         Slot::Filler => RoundSlot::Filler,
+        Slot::Boss => RoundSlot::Boss,
     }
 }
 
@@ -70,7 +72,9 @@ async fn history(user_id: u64) -> laravel::Result<History> {
         .order_by(Attempt::id.asc())
         .get()
         .await?;
+    // Her own school questions count (they are real topic practice); other students' never appear.
     let topic_of = Question::query()
+        .filter(Question::bank() | Question::owner_user_id.eq(user_id))
         .get()
         .await?
         .into_iter()
@@ -232,8 +236,14 @@ pub async fn start(user_id: u64, mode: RoundMode, kind: Kind, seed: u64) -> lara
     } else {
         None
     };
+    // Approved bank questions and her own school questions. The diagnostic is the bank only.
+    let allowed = if mode == RoundMode::Diagnostic {
+        Question::visible_to(user_id) & Question::bank()
+    } else {
+        Question::visible_to(user_id)
+    };
     let candidates: Vec<Candidate> = Question::query()
-        .filter(Question::approved())
+        .filter(allowed)
         .get()
         .await?
         .into_iter()
@@ -284,6 +294,8 @@ pub async fn start(user_id: u64, mode: RoundMode, kind: Kind, seed: u64) -> lara
             })
         }
         RoundMode::Diagnostic => selection::select_diagnostic(&history.topic_ids(), &candidates, seed).picks,
+        // The boss round has its own entry point (`start_boss`).
+        RoundMode::Boss => return Ok(None),
     };
     if picks.is_empty() {
         return Ok(None);
@@ -333,6 +345,8 @@ pub struct AnswerResult {
     pub answered: usize,
     pub total: usize,
     pub round_complete: bool,
+    /// For a finished boss round: 70 % or more right. `None` for every other round.
+    pub cleared: Option<bool>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -366,8 +380,14 @@ async fn update_review(
         .filter(ReviewItem::open())
         .first()
         .await?;
+    let due_now = |item: &ReviewItem| review::is_due(Day::from_unix_seconds(item.due_at.as_second()), today);
     let outcome = match (&open, mode) {
         (Some(item), AttemptMode::Review) => Some(review::on_review_answer(item.step as u8, correct, today)),
+        // A boss answer counts as a review of an item that is due; an item not yet due is not
+        // moved forward early (a wrong answer still resets it to step 1).
+        (Some(item), AttemptMode::Boss) if due_now(item) => {
+            Some(review::on_review_answer(item.step as u8, correct, today))
+        }
         _ => review::on_round_answer(open.as_ref().map(|i| i.step as u8), correct, today),
     };
     match (outcome, open) {
@@ -456,7 +476,12 @@ pub async fn answer(user_id: u64, input: AnswerInput) -> laravel::Result<Result<
             .await?
             .expect("a round question points at an existing question");
 
-        let result = |attempt: &Attempt, repeated: bool, answered: usize, total: usize, complete: bool| AnswerResult {
+        let result = |attempt: &Attempt,
+                      repeated: bool,
+                      answered: usize,
+                      total: usize,
+                      complete: bool,
+                      cleared: Option<bool>| AnswerResult {
             is_correct: attempt.is_correct,
             chosen_index: attempt.chosen_index,
             correct_index: question.answer_index,
@@ -466,6 +491,7 @@ pub async fn answer(user_id: u64, input: AnswerInput) -> laravel::Result<Result<
             answered,
             total,
             round_complete: complete,
+            cleared,
         };
 
         let previous = Attempt::query()
@@ -475,17 +501,14 @@ pub async fn answer(user_id: u64, input: AnswerInput) -> laravel::Result<Result<
             .await?;
         if let Some(previous) = previous {
             let (answered, total) = counts(round.id).await?;
-            return Ok(Ok(result(
-                &previous,
-                true,
-                answered,
-                total,
-                round.completed_at.is_some(),
-            )));
+            let complete = round.completed_at.is_some();
+            let cleared = boss_cleared(&round, complete).await?;
+            return Ok(Ok(result(&previous, true, answered, total, complete, cleared)));
         }
 
         let mode = match (round.mode, slot.slot) {
             (RoundMode::Diagnostic, _) => AttemptMode::Diagnostic,
+            (RoundMode::Boss, _) => AttemptMode::Boss,
             (RoundMode::Round, RoundSlot::Review) => AttemptMode::Review,
             (RoundMode::Round, _) => AttemptMode::Round,
         };
@@ -506,6 +529,7 @@ pub async fn answer(user_id: u64, input: AnswerInput) -> laravel::Result<Result<
 
         let (answered, total) = counts(round.id).await?;
         let complete = answered >= total;
+        let round_for_result = round.clone();
         if complete {
             let mut round = round;
             update!(round {
@@ -517,9 +541,215 @@ pub async fn answer(user_id: u64, input: AnswerInput) -> laravel::Result<Result<
         let rounds = i32::from(complete && mode != AttemptMode::Diagnostic);
         bump_progress(user_id, 1, i32::from(correct), rounds).await?;
 
-        Ok(Ok(result(&attempt, false, answered, total, complete)))
+        let cleared = boss_cleared(&round_for_result, complete).await?;
+        Ok(Ok(result(&attempt, false, answered, total, complete, cleared)))
     })
     .await
+}
+
+/// For a boss round that has just been finished: whether it was cleared (70 % or more right).
+async fn boss_cleared(round: &Round, complete: bool) -> laravel::Result<Option<bool>> {
+    if round.mode != RoundMode::Boss || !complete {
+        return Ok(None);
+    }
+    let attempts = Attempt::query().filter(Attempt::round_id.eq(round.id)).get().await?;
+    let correct = attempts.iter().filter(|a| a.is_correct).count();
+    Ok(Some(boss::is_cleared(correct, attempts.len())))
+}
+
+// ---------------------------------------------------------------- boss round
+
+/// Everything the boss round needs to know about one student on one day.
+struct BossContext {
+    state: BossState,
+    picks: Option<Vec<Pick>>,
+    open: Option<Round>,
+    finished: Option<Round>,
+}
+
+fn day_of_timestamp(at: Timestamp) -> Day {
+    Day::from_unix_seconds(at.as_second())
+}
+
+async fn boss_context(user_id: u64, history: &History, seed: u64) -> laravel::Result<BossContext> {
+    let open = Round::query()
+        .filter(Round::user_id.eq(user_id))
+        .filter(Round::mode.eq(RoundMode::Boss))
+        .filter(Round::completed_at.is_null())
+        .order_by(Round::id.desc())
+        .first()
+        .await?;
+    let finished = Round::query()
+        .filter(Round::user_id.eq(user_id))
+        .filter(Round::mode.eq(RoundMode::Boss))
+        .filter(Round::completed_at.is_not_null())
+        .order_by(Round::completed_at.desc())
+        .first()
+        .await?;
+
+    let candidates: Vec<Candidate> = Question::query()
+        .filter(Question::visible_to(user_id))
+        .get()
+        .await?
+        .into_iter()
+        .map(|q| Candidate {
+            question_id: q.id,
+            topic_id: q.topic_id,
+            approved: true,
+        })
+        .collect();
+    let mistakes: Vec<Mistake> = history
+        .attempts
+        .iter()
+        .filter(|a| !a.is_correct)
+        .filter_map(|a| {
+            Some(Mistake {
+                question_id: a.question_id,
+                topic_id: *history.topic_of.get(&a.question_id)?,
+                at: a.answered_at.as_second(),
+            })
+        })
+        .collect();
+    let open_reviews: Vec<u64> = ReviewItem::query()
+        .filter(ReviewItem::user_id.eq(user_id))
+        .filter(ReviewItem::open())
+        .order_by(ReviewItem::due_at.asc())
+        .order_by(ReviewItem::id.asc())
+        .get()
+        .await?
+        .into_iter()
+        .map(|i| i.question_id)
+        .collect();
+
+    let today = today_day();
+    let picks = boss::select_boss(&BossInput {
+        today,
+        mistakes: &mistakes,
+        open_reviews: &open_reviews,
+        candidates: &candidates,
+        mastery: &history.mastery(),
+        seed,
+    });
+    let state = boss::state(
+        today,
+        open.as_ref().map(|r| day_of_timestamp(r.started_at)),
+        finished.as_ref().and_then(|r| r.completed_at).map(day_of_timestamp),
+        picks.is_some(),
+    );
+    Ok(BossContext {
+        state,
+        picks,
+        open,
+        finished,
+    })
+}
+
+/// Why a boss round could not be started.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BossRefusal {
+    /// Not Saturday or Sunday.
+    Locked,
+    /// This week's boss round is finished.
+    Done,
+    /// Fewer than 5 questions can be made from this week.
+    NotEnough,
+}
+
+/// Starts this weekend's boss round, or resumes the unfinished one.
+pub async fn start_boss(user_id: u64, seed: u64) -> laravel::Result<Result<RoundView, BossRefusal>> {
+    let history = history(user_id).await?;
+    let context = boss_context(user_id, &history, seed).await?;
+    match context.state {
+        BossState::Locked => Ok(Err(BossRefusal::Locked)),
+        BossState::Done => Ok(Err(BossRefusal::Done)),
+        BossState::NotEnough | BossState::Ready => {
+            // A boss round left open from an earlier week is closed (its answers stay) so that a
+            // new one can start.
+            if let Some(mut stale) = context.open {
+                let started = stale.started_at;
+                update!(stale {
+                    completed_at: Some(started)
+                })
+                .await?;
+            }
+            let Some(picks) = context.picks.filter(|_| context.state == BossState::Ready) else {
+                return Ok(Err(BossRefusal::NotEnough));
+            };
+            let round = db::transaction(async |_tx| {
+                let round = create!(Round {
+                    user_id,
+                    mode: RoundMode::Boss,
+                    started_at: now()
+                })
+                .await?;
+                for (position, pick) in picks.iter().enumerate() {
+                    create!(RoundQuestion {
+                        round_id: round.id,
+                        question_id: pick.question_id,
+                        position: position as i16,
+                        slot: slot_of(pick.slot),
+                    })
+                    .await?;
+                }
+                Ok(round)
+            })
+            .await?;
+            Ok(Ok(view(&round).await?))
+        }
+        BossState::InProgress => {
+            let round = context.open.expect("an in-progress boss round exists");
+            Ok(Ok(view(&round).await?))
+        }
+    }
+}
+
+/// The boss card on the Home screen.
+#[derive(Clone, Debug, Serialize)]
+pub struct BossToday {
+    /// `locked` | `ready` | `in_progress` | `done` | `not_enough`
+    pub state: &'static str,
+    /// Questions in the round (ready: how many it would have).
+    pub total: Option<usize>,
+    pub answered: Option<usize>,
+    /// For a finished round.
+    pub correct: Option<usize>,
+    pub cleared: Option<bool>,
+}
+
+async fn boss_today(user_id: u64, history: &History) -> laravel::Result<BossToday> {
+    let context = boss_context(user_id, history, 0).await?;
+    let mut card = BossToday {
+        state: match context.state {
+            BossState::Locked => "locked",
+            BossState::Ready => "ready",
+            BossState::InProgress => "in_progress",
+            BossState::Done => "done",
+            BossState::NotEnough => "not_enough",
+        },
+        total: None,
+        answered: None,
+        correct: None,
+        cleared: None,
+    };
+    match context.state {
+        BossState::Ready => card.total = context.picks.map(|p| p.len()),
+        BossState::InProgress => {
+            let round = context.open.expect("an in-progress boss round exists");
+            let (answered, total) = counts(round.id).await?;
+            card.total = Some(total);
+            card.answered = Some(answered);
+        }
+        BossState::Done => {
+            let round = context.finished.expect("a finished boss round exists");
+            let attempts = Attempt::query().filter(Attempt::round_id.eq(round.id)).get().await?;
+            let correct = attempts.iter().filter(|a| a.is_correct).count();
+            card.total = Some(attempts.len());
+            card.correct = Some(correct);
+            card.cleared = Some(boss::is_cleared(correct, attempts.len()));
+        }
+        BossState::Locked | BossState::NotEnough => {}
+    }
+    Ok(card)
 }
 
 // ---------------------------------------------------------------- summaries
@@ -550,6 +780,7 @@ pub struct Today {
     pub weak_topics: Vec<TopicLine>,
     pub building_now: Option<TopicLine>,
     pub open_round: Option<OpenRound>,
+    pub boss: BossToday,
     pub has_questions: bool,
     pub target_level: String,
     pub exam_date: Option<String>,
@@ -621,7 +852,8 @@ pub async fn today_summary(user_id: u64) -> laravel::Result<Today> {
         weak_topics,
         building_now,
         open_round,
-        has_questions: Question::query().filter(Question::approved()).exists().await?,
+        boss: boss_today(user_id, &history).await?,
+        has_questions: Question::query().filter(Question::visible_to(user_id)).exists().await?,
         target_level: setting.as_ref().map_or_else(String::new, |s| s.target_level.clone()),
         exam_date: setting.and_then(|s| s.exam_date).map(|d| d.to_string()),
     })
@@ -642,7 +874,7 @@ pub async fn due_reviews(user_id: u64) -> laravel::Result<Vec<DueItem>> {
     let ids: Vec<u64> = items.iter().map(|i| i.question_id).collect();
     let questions: HashMap<u64, Question> = Question::query()
         .filter(Question::id.is_in(ids))
-        .filter(Question::approved())
+        .filter(Question::visible_to(user_id))
         .get()
         .await?
         .into_iter()
@@ -701,7 +933,7 @@ pub async fn review_overview(user_id: u64) -> laravel::Result<ReviewOverview> {
     let ids: Vec<u64> = items.iter().map(|i| i.question_id).collect();
     let questions: HashMap<u64, Question> = Question::query()
         .filter(Question::id.is_in(ids))
-        .filter(Question::approved())
+        .filter(Question::visible_to(user_id))
         .get()
         .await?
         .into_iter()

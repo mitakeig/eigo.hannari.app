@@ -4,3 +4,4 @@
 pub mod import;
 pub mod questions;
 pub mod rounds;
+pub mod school;

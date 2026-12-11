@@ -130,7 +130,7 @@ async fn a_drill_needs_a_topic_with_questions_and_unknown_kinds_are_refused(app:
     let student = student().await;
     let post = |body: Value| app.post("/api/rounds").acting_as(&student).json(body);
     post(json!({ "kind": "drill" })).await.assert_invalid(&["topic_id"]);
-    post(json!({ "kind": "boss" })).await.assert_invalid(&["kind"]);
+    post(json!({ "kind": "marathon" })).await.assert_invalid(&["kind"]);
     // A topic with no approved question: nothing to ask.
     let empty = Topic::query().first().await.unwrap().unwrap().id;
     post(json!({ "kind": "drill", "topic_id": empty }))

@@ -9,7 +9,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::actions::rounds::{self, AnswerError, AnswerInput, Kind};
+use crate::actions::rounds::{self, AnswerError, AnswerInput, BossRefusal, Kind};
 use crate::models::{RoundMode, User};
 
 /// A seed for choosing questions: the clock and the student, so it differs between rounds.
@@ -44,7 +44,7 @@ async fn start(user: &User, mode: RoundMode, kind: Kind, none_message: &'static 
 #[laravel::input]
 #[validate(anyone)]
 pub struct StartForm {
-    /// `normal` (default), `drill` (needs `topic_id`) or `review` (due items only).
+    /// `normal` (default), `drill` (needs `topic_id`), `review` (due items only) or `boss` (the weekend boss round).
     kind: Option<String>,
     topic_id: Option<u64>,
 }
@@ -74,7 +74,15 @@ pub async fn start_round(user: Authenticated<User>, Valid(form): Valid<StartForm
             .await
         }
         "review" => start(&user, RoundMode::Round, Kind::Review, "Nothing is due for review.").await,
-        _ => invalid!(kind => "The kind must be normal, drill or review."),
+        "boss" => match rounds::start_boss(user.id, seed(&user)).await? {
+            Ok(round) => Ok(json_of(&round)),
+            Err(BossRefusal::Locked) => laravel::abort!(409, "The boss round opens on Saturday."),
+            Err(BossRefusal::Done) => laravel::abort!(409, "You already finished this week's boss round."),
+            Err(BossRefusal::NotEnough) => {
+                laravel::abort!(409, "There are not enough mistakes from this week yet.")
+            }
+        },
+        _ => invalid!(kind => "The kind must be normal, drill, review or boss."),
     }
 }
 

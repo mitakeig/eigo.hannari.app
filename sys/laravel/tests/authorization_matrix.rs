@@ -74,6 +74,8 @@ const MATRIX: &[Row] = &[
     row("GET", "/round", LOGIN, Ok, NotFound),
     row("GET", "/settings", LOGIN, Ok, NotFound),
     row("PUT", "/settings", LOGIN, Invalid, NotFound),
+    // Step 15: the page only; photos never reach the server (see tests/photos.rs).
+    row("GET", "/personalize", LOGIN, Ok, NotFound),
     row("GET", "/api/today", LOGIN, Ok, NotFound),
     row("POST", "/api/rounds", LOGIN, Status(409), NotFound),
     row("POST", "/api/attempts", LOGIN, Invalid, NotFound),

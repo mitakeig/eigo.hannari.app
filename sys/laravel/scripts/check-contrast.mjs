@@ -51,6 +51,12 @@ const pairs = [
     ['blue focus ring on canvas', t.brand, t.canvas, UI],
     ['blue focus ring on white', t.brand, white, UI],
     ['white ring on blue card', white, t.brand, UI],
+    // Step 15: with a photo behind the page, all text sits on solid white cards.
+    ['body text on a white card over a background photo', t.ink, white, TEXT],
+    ['secondary text on a white card over a background photo', t.muted, white, TEXT],
+    ['link text on a white card over a background photo', t.brand, white, TEXT],
+    ['pink error text on a white card (photos page)', t['pink-ink'], white, TEXT],
+    ['lock icon on a white card', t.muted, white, UI],
 ];
 
 let failed = 0;

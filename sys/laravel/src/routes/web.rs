@@ -31,6 +31,8 @@ pub fn routes(route: &mut Router) {
             route.get("/round", student::round);
             route.get("/settings", student::settings);
             route.put("/settings", student::update_settings);
+            // Photos stay on the device: this is the only photo-related route, and it is GET only.
+            route.get("/personalize", student::personalize);
 
             route.get("/summary", summary::student);
             route.get("/school", school::show);

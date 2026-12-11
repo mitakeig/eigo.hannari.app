@@ -48,11 +48,28 @@ const TABS: { id: Tab; href: string; label: string; svg: ReactNode }[] = [
 ];
 
 /** Phone-first frame for the student's screens (390 px design width) with the bottom navigation. */
-export default function StudentShell({ active, children }: { active?: Tab; children: ReactNode }) {
+export default function StudentShell({
+    active,
+    children,
+    backgroundUrl,
+}: {
+    active?: Tab;
+    children: ReactNode;
+    /** The student's own background photo (an object URL from this device). Decoration only. */
+    backgroundUrl?: string | null;
+}) {
     const { status } = usePage<{ status?: string | null }>().props;
     return (
         <div className="min-h-screen bg-canvas text-ink">
-            <main className="mx-auto w-full max-w-[430px] px-5 pt-6 pb-28">
+            {backgroundUrl && (
+                <div
+                    aria-hidden="true"
+                    data-testid="home-background"
+                    className="fixed inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url("${backgroundUrl}")` }}
+                />
+            )}
+            <main className="relative mx-auto w-full max-w-[430px] px-5 pt-6 pb-28">
                 {status && (
                     <p role="status" className="mb-4 rounded-xl border border-brand bg-brand-soft px-4 py-3 text-sm">
                         {status}

@@ -1,7 +1,10 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 import StudentShell from '../components/StudentShell';
 import type { Boss, Today } from '../lib/api';
+import { recordProgress } from '../lib/cards';
+import { usePhotoUrl } from '../lib/usePhoto';
 
 function Ring({ done, goal }: { done: number; goal: number }) {
     const r = 34;
@@ -50,25 +53,51 @@ export default function Home({ today }: { today: Today }) {
     const left = today.goal - today.rounds_done;
     const weak = today.weak_topics[0];
     const resuming = today.open_round !== null;
+    const background = usePhotoUrl('background');
+    const [newCards, setNewCards] = useState(0);
+
+    // Reward cards open on this device only (nothing is sent to the server).
+    useEffect(() => {
+        const fresh = recordProgress({
+            streakDays: today.streak_days,
+            bossCleared: today.boss.state === 'done' && today.boss.cleared === true,
+        });
+        setNewCards(fresh.length);
+    }, [today.streak_days, today.boss.state, today.boss.cleared]);
+
+    // With a photo behind the page, every piece of text sits on a solid card (never on the photo itself).
+    const onPhoto = background ? 'rounded-3xl bg-white p-4' : '';
 
     return (
-        <StudentShell active="home">
+        <StudentShell active="home" backgroundUrl={background}>
             <Head title="Home" />
-            <header className="flex items-center justify-between">
-                <span className="text-2xl font-bold text-brand">eigo</span>
-                {today.streak_days > 0 && (
-                    <span className="rounded-full bg-[#FFD3E3] px-4 py-2 text-sm font-semibold">
-                        {today.streak_days}-day streak
-                    </span>
-                )}
-            </header>
+            <div className={onPhoto}>
+                <header className="flex items-center justify-between">
+                    <span className="text-2xl font-bold text-brand">eigo</span>
+                    {today.streak_days > 0 && (
+                        <span className="rounded-full bg-[#FFD3E3] px-4 py-2 text-sm font-semibold">
+                            {today.streak_days}-day streak
+                        </span>
+                    )}
+                </header>
 
-            <h1 className="mt-5 text-3xl font-bold">Today’s build</h1>
-            <p className="mt-1 text-muted">
-                {left > 0
-                    ? `Round ${today.rounds_done + 1} of ${today.goal} · 5 questions · about 2 minutes`
-                    : 'Goal reached. Extra rounds are a bonus.'}
-            </p>
+                <h1 className="mt-5 text-3xl font-bold">Today’s build</h1>
+                <p className="mt-1 text-muted">
+                    {left > 0
+                        ? `Round ${today.rounds_done + 1} of ${today.goal} · 5 questions · about 2 minutes`
+                        : 'Goal reached. Extra rounds are a bonus.'}
+                </p>
+            </div>
+
+            {newCards > 0 && (
+                <Link
+                    href="/personalize"
+                    className="mt-4 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-brand bg-brand-soft px-5 font-semibold motion-safe:animate-[card-open_0.5s_ease-out]"
+                >
+                    <span>{newCards === 1 ? 'A reward card is open!' : `${newCards} reward cards are open!`}</span>
+                    <span>See →</span>
+                </Link>
+            )}
 
             <section aria-label="Daily goal" className="mt-5 rounded-3xl bg-brand p-5 text-white">
                 <div className="flex items-center gap-4">
@@ -164,13 +193,20 @@ export default function Home({ today }: { today: Today }) {
 
             <Link
                 href="/settings"
-                className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#B9BED0] px-5"
+                className={`mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#B9BED0] px-5 ${
+                    background ? 'bg-white' : ''
+                }`}
             >
                 <span className="font-semibold">{today.target_level || 'Set your target level'} · grammar</span>
                 <span className="text-muted">{today.exam_date ? `Exam: ${today.exam_date}` : 'Add exam date'}</span>
             </Link>
 
-            <div className="mt-6 flex items-center justify-between text-sm">
+            <div
+                className={`mt-6 flex items-center justify-between text-sm ${background ? 'rounded-2xl bg-white px-4' : ''}`}
+            >
+                <Link href="/personalize" className="flex min-h-11 items-center underline">
+                    Photos
+                </Link>
                 <Link href="/settings" className="flex min-h-11 items-center underline">
                     Settings
                 </Link>

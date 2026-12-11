@@ -61,3 +61,16 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Step 15: a reward card opens with a short fade-and-rise (skipped when the system asks for less motion,
+   because the class is applied with `motion-safe:`). */
+@keyframes card-open {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

@@ -34,6 +34,12 @@ pub async fn settings(user: Authenticated<User>) -> laravel::Result<Page> {
     ))
 }
 
+/// Step 15: photos and reward cards. The page carries no data: the photos live only in the
+/// student's browser (IndexedDB) and the server has no route that receives an image.
+pub async fn personalize() -> Page {
+    inertia::render("Personalize", props! {})
+}
+
 #[laravel::input]
 #[validate(anyone)]
 pub struct SettingsForm {

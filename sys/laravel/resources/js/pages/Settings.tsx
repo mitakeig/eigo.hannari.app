@@ -98,6 +98,14 @@ export default function Settings({ settings, goals }: Props) {
                 </Link>
             </form>
 
+            <Link
+                href="/personalize"
+                className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5"
+            >
+                <span className="font-semibold">Photos and reward cards</span>
+                <span className="text-muted">Stay on this phone →</span>
+            </Link>
+
             <section aria-labelledby="install-title" className="mt-6 rounded-3xl border border-line bg-white p-5">
                 <h2 id="install-title" className="text-xl font-bold">
                     Add to Home Screen

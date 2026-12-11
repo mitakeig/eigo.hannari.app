@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 import StudentShell from '../components/StudentShell';
 import { LOCK_PERCENT } from '../lib/api';
 import type { Tower as TowerData, TowerTopic } from '../lib/api';
+import { recordProgress } from '../lib/cards';
 
 /** Top to bottom: not measured yet, then the lowest mastery down to the highest. */
 function floors(topics: TowerTopic[]): TowerTopic[] {
@@ -53,6 +55,11 @@ export default function Tower({ tower }: { tower: TowerData }) {
     const building = tower.topics.find((t) => t.topic_id === tower.building_now);
     const known = tower.weeks.filter((w) => w.percent !== null);
     const nothingYet = tower.topics.every((t) => t.status === 'not_measured');
+
+    // Reward cards open on this device only (Step 15).
+    useEffect(() => {
+        recordProgress({ lockedIn: tower.locked_in, topicCount: tower.topics.length });
+    }, [tower.locked_in, tower.topics.length]);
 
     return (
         <StudentShell active="tower">

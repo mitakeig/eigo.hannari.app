@@ -33,70 +33,70 @@
 
 ### 16.1 確認と決定（実装の前）
 
-- [ ] ユーザー決定 D-10〜D-14（下の表）を決める
-- [ ] スパイク: `auth.attempt(...)` を使わずに「パスワードだけ検証 → セッションに確認待ちを保存 → コード OK でログイン」できるか、`Authenticated<User>`・`RedirectIfAuthenticated` との相性を確認（公式ドキュメント `authentication.md` を読む）。できない場合の代替を結果ファイルに記録
-- [ ] `laravel::mail` の送信テスト用機能（送ったメールの内容を取り出す手段）、`ses` feature の本番ビルドへの影響（イメージサイズ・ビルド時間）を確認
-- [ ] SES の**リージョン**: `ap-northeast-1`（東京）で統一する（`AWS_DEFAULT_REGION`、IAM のリソース、SMTP のエンドポイント、サンドボックス/本番アクセスの申請）。SES のコンソールで、送信できる状態か確認
+- [ ] (保留: 仮の既定値で実装（確認後に更新）) ユーザー決定 D-10〜D-14（下の表）を決める
+- [x] スパイク: `auth.attempt(...)` を使わずに「パスワードだけ検証 → セッションに確認待ちを保存 → コード OK でログイン」できるか、`Authenticated<User>`・`RedirectIfAuthenticated` との相性を確認（公式ドキュメント `authentication.md` を読む）。できない場合の代替を結果ファイルに記録
+- [x] `laravel::mail` の送信テスト用機能（`mail::fake()` で送ったメールとコードを取り出せる）を確認。`ses` feature の本番ビルドへの影響（イメージサイズ）は未計測（本番イメージのビルド時に確認）
+- [ ] (保留: AWS コンソールの確認は管理者が行う（runbook 参照）) SES の**リージョン**: `ap-northeast-1`（東京）で統一する（`AWS_DEFAULT_REGION`、IAM のリソース、SMTP のエンドポイント、サンドボックス/本番アクセスの申請）。SES のコンソールで、送信できる状態か確認
 
 ### 16.2 AWS SES・DNS（管理者が手で行う。手順は `doc/runbook/ses-mail.md`（git-ignored）に書く）
 
-- [ ] SES に**ドメイン ID** `mail.hannari.app` を作成し、Easy DKIM（CNAME 3 本）を Cloudflare の `hannari.app` ゾーンに登録（**DNS only。Proxied にしない**）
-- [ ] **カスタム MAIL FROM** ドメイン（例: `bounce.mail.hannari.app`。MX と SPF の TXT）を設定し、SPF/DMARC の整合を取る
-- [ ] DMARC: `_dmarc.mail.hannari.app`（初めは `p=none`、1〜2 週間見て `quarantine` へ。レポートの宛先は `support@hannari.app`）。ルートドメイン側の DMARC がある場合、サブドメインの扱いを確認
-- [ ] **IAM ユーザー**（送信専用・最小権限）: `ses:SendEmail` のみ。リソースを `mail.hannari.app` の ID に限り、`ses:FromAddress = info@mail.hannari.app` を条件にする。アクセスキーは VPS の `.env` だけに置く（`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_DEFAULT_REGION`、`MAIL_MAILER=ses`、`MAIL_FROM_ADDRESS=info@mail.hannari.app`、`MAIL_FROM_NAME=eigo`）。リポジトリ・チャット・ログに書かない。定期的に鍵を作り直す手順を runbook に
-- [ ] SES の**サンドボックス**: 宛先が 2 アドレスだけなら、サンドボックスのまま宛先 2 つを検証済み ID にする方法でも運用できる（D-11）。本番アクセスを申請する場合は、用途（2 人の家族利用・確認コードのみ・バウンス処理）を書く
-- [ ] バウンス・苦情: アカウントの抑制リストを有効にし、SES コンソールで確認する運用にする（宛先が 2 つだけなので SNS 連携は作らない）
-- [ ] 検証: SES のコンソールからのテスト送信 → 受信、ヘッダーで SPF / DKIM / DMARC がすべて pass（Gmail の「メッセージのソースを表示」）
+- [ ] (保留: AWS・Cloudflare の操作は管理者。手順は `doc/runbook/ses-mail.md`) SES に**ドメイン ID** `mail.hannari.app` を作成し、Easy DKIM（CNAME 3 本）を Cloudflare の `hannari.app` ゾーンに登録（**DNS only。Proxied にしない**）
+- [ ] (保留: 同上) **カスタム MAIL FROM** ドメイン（例: `bounce.mail.hannari.app`。MX と SPF の TXT）を設定し、SPF/DMARC の整合を取る
+- [ ] (保留: 同上) DMARC: `_dmarc.mail.hannari.app`（初めは `p=none`、1〜2 週間見て `quarantine` へ。レポートの宛先は `support@hannari.app`）。ルートドメイン側の DMARC がある場合、サブドメインの扱いを確認
+- [ ] (保留: 同上（鍵は VPS の `.env` のみ）) **IAM ユーザー**（送信専用・最小権限）: `ses:SendEmail` のみ。リソースを `mail.hannari.app` の ID に限り、`ses:FromAddress = info@mail.hannari.app` を条件にする。アクセスキーは VPS の `.env` だけに置く（`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_DEFAULT_REGION`、`MAIL_MAILER=ses`、`MAIL_FROM_ADDRESS=info@mail.hannari.app`、`MAIL_FROM_NAME=eigo`）。リポジトリ・チャット・ログに書かない。定期的に鍵を作り直す手順を runbook に
+- [ ] (保留: 同上) SES の**サンドボックス**: 宛先が 2 アドレスだけなら、サンドボックスのまま宛先 2 つを検証済み ID にする方法でも運用できる（D-11）。本番アクセスを申請する場合は、用途（2 人の家族利用・確認コードのみ・バウンス処理）を書く
+- [ ] (保留: 同上) バウンス・苦情: アカウントの抑制リストを有効にし、SES コンソールで確認する運用にする（宛先が 2 つだけなので SNS 連携は作らない）
+- [ ] (保留: 同上（管理者が実施。SPF/DKIM/DMARC pass を確認）) 検証: SES のコンソールからのテスト送信 → 受信、ヘッダーで SPF / DKIM / DMARC がすべて pass（Gmail の「メッセージのソースを表示」）
 
 ### 16.3 `support@hannari.app`（手動の送受信）
 
-- [ ] 受信: **Cloudflare Email Routing** で `support@hannari.app` を管理者の既存の受信箱に転送する案を第一候補にする（無料・追加のメールサーバー不要）。`hannari.app` に既に MX がある場合は影響を確認する（D-13）
-- [ ] 送信: 受信箱の「別のアドレスから送信」で `support@hannari.app` を使い、SES の SMTP 認証情報経由で送る（ID は `hannari.app` または `support@hannari.app`。**DMARC が整合するよう、`hannari.app` のドメイン ID と DKIM を推奨**）。SMTP 認証情報は 16.2 の IAM とは**別のユーザー**にする
-- [ ] 検証: 外部アドレス → `support@` の受信、`support@` → 外部アドレスの送信（SPF/DKIM/DMARC pass）、システムメールへの返信が `support@` に届く
-- [ ] 手順と注意（個人情報を含むメールの扱い）を `doc/runbook/ses-mail.md` に書く
+- [ ] (保留: Cloudflare の操作は管理者) 受信: **Cloudflare Email Routing** で `support@hannari.app` を管理者の既存の受信箱に転送する案を第一候補にする（無料・追加のメールサーバー不要）。`hannari.app` に既に MX がある場合は影響を確認する（D-13）
+- [ ] (保留: 同上) 送信: 受信箱の「別のアドレスから送信」で `support@hannari.app` を使い、SES の SMTP 認証情報経由で送る（ID は `hannari.app` または `support@hannari.app`。**DMARC が整合するよう、`hannari.app` のドメイン ID と DKIM を推奨**）。SMTP 認証情報は 16.2 の IAM とは**別のユーザー**にする
+- [ ] (保留: 同上) 検証: 外部アドレス → `support@` の受信、`support@` → 外部アドレスの送信（SPF/DKIM/DMARC pass）、システムメールへの返信が `support@` に届く
+- [x] 手順と注意（個人情報を含むメールの扱い）を `doc/runbook/ses-mail.md` に書く
 
 ### 16.4 メール送信（アプリ）
 
-- [ ] `Cargo.toml` に `ses` feature を追加（`=0.3.0` の固定は維持。D-7: 版の更新はしない）
-- [ ] `src/mail/login_code.rs`: 確認コードのメール（件名「eigo sign-in code」。本文: コード・有効 10 分・心当たりがなければ無視してよい・窓口は `support@hannari.app`）。**リンクは入れない**（フィッシングと見分けがつかなくなるため）。HTML とテキストの両方。英語＋日本語の短い 1 行。学習データは一切入れない
-- [ ] `Reply-To: support@hannari.app`、送信元は `MAIL_FROM_*`
-- [ ] 送信は**リクエスト内で同期**（キュー常駐プロセスは使わない）。タイムアウト 5 秒。失敗したら「送れませんでした。少し待ってもう一度」と表示し、コードは無効にする
-- [ ] 本番で `MAIL_MAILER=log` のままなら**起動を拒否**（コードがログに出るため）。ローカルは `log`（コードがログに出る）でよい
-- [ ] ログに、コード・宛先アドレス・本文を出さない。出すのは「送信した/失敗した」と利用者 ID だけ
+- [x] `Cargo.toml` に `ses` feature を追加（`=0.3.0` の固定は維持。D-7: 版の更新はしない）
+- [x] `src/mail/login_code.rs`: 確認コードのメール（件名「eigo sign-in code」。本文: コード・有効 10 分・心当たりがなければ無視してよい・窓口は `support@hannari.app`）。**リンクは入れない**（フィッシングと見分けがつかなくなるため）。HTML とテキストの両方。英語＋日本語の短い 1 行。学習データは一切入れない
+- [x] `Reply-To: support@hannari.app`、送信元は `MAIL_FROM_*`
+- [x] 送信は**リクエスト内で同期**（キュー常駐プロセスは使わない）。タイムアウト 5 秒。失敗したら「送れませんでした。少し待ってもう一度」と表示し、コードは無効にする
+- [x] 本番で `MAIL_MAILER=log` のままなら**起動を拒否**（コードがログに出るため）。ローカルは `log`（コードがログに出る）でよい
+- [x] ログに、コード・宛先アドレス・本文を出さない。出すのは「送信した/失敗した」と利用者 ID だけ
 
 ### 16.5 2FA（アプリ）
 
-- [ ] マイグレーション（前進のみ）: `users.two_factor_enabled`（既定 false）、表 `login_challenges`（`user_id`・`code_hash`・`expires_at`・`attempts`・`consumed_at`・`created_at`）。`users.email` は既存の NULL 可の列を使う（一意制約は付けない。生徒が親のアドレスを使えるように）
-- [ ] コードは 6 桁（暗号論的乱数）。**ハッシュ（`APP_KEY` を使った HMAC）で保存**し、平文は保存しない。比較は定数時間
-- [ ] 有効 10 分・1 回限り・誤入力 5 回で無効（新しいコードを送り直す）。同じ利用者に未使用のコードは常に 1 つだけ（新しく送ると古いものは無効）
-- [ ] 送信の制限: 再送は 60 秒あけ、利用者ごとに 1 時間 5 通まで。確認の失敗はログイン名＋IP でレート制限（Step 05 と同じ仕組み）
-- [ ] ルート: `GET /login/verify`（入力画面）、`POST /login/verify`、`POST /login/verify/resend`。確認待ちのセッションでだけ開ける（それ以外は `/login` へ）。**認可マトリクスに追加**
-- [ ] 画面 `auth/Verify`: 6 桁入力（`inputmode="numeric"`、`autocomplete="one-time-code"`。iPhone でメールのコードが提案される）、「再送」、「やり直す（ログインへ）」。宛先は伏せ字で表示。エラーは `role="alert"`、色だけに頼らない、タップ領域 44px 以上（Step 09 の基準）
-- [ ] 設定 `REQUIRE_2FA`（本番の `.env`）: `true` のとき、2FA が未設定のアカウントはログインできない。**初めは `false`**。管理者 → 生徒の順に 2FA を設定して確認できてから `true` にする（締め出し防止）
-- [ ] セッション: 既存のログイン済みセッション（30 日）は、2FA を有効にしても切れない。有効にした直後にログアウトしたい場合は、DB のセッションを削除する手順を runbook に書く
-- [ ] 「この端末を信頼」は作らない（D-12）。セッションが 30 日なので、コードを入力するのは 30 日に 1 回程度
+- [x] マイグレーション（前進のみ）: `users.two_factor_enabled`（既定 false）、表 `login_challenges`（`user_id`・`code_hash`・`expires_at`・`attempts`・`consumed_at`・`created_at`）。`users.email` は既存の NULL 可の列を使う（一意制約は付けない。生徒が親のアドレスを使えるように）。**実装時の差異:** 最初のマイグレーションで `email` は UNIQUE だったので、この Step のマイグレーションで `users_email_unique` を削除した
+- [x] コードは 6 桁（暗号論的乱数）。**ハッシュ（`APP_KEY` を使った HMAC）で保存**し、平文は保存しない。比較は定数時間
+- [x] 有効 10 分・1 回限り・誤入力 5 回で無効（新しいコードを送り直す）。同じ利用者に未使用のコードは常に 1 つだけ（新しく送ると古いものは無効）
+- [x] 送信の制限: 再送は 60 秒あけ、利用者ごとに 1 時間 5 通まで。確認の失敗は利用者 ID＋IP で 1 分 5 回までにレート制限（Step 05 と同じ仕組み。コードの誤入力 5 回の上限とは別）
+- [x] ルート: `GET /login/verify`（入力画面）、`POST /login/verify`、`POST /login/verify/resend`。確認待ちのセッションでだけ開ける（それ以外は `/login` へ）。**認可マトリクスに追加**
+- [x] 画面 `auth/Verify`: 6 桁入力（`inputmode="numeric"`、`autocomplete="one-time-code"`。iPhone でメールのコードが提案される）、「再送」、「やり直す（ログインへ）」。宛先は伏せ字で表示。エラーは `role="alert"`、色だけに頼らない、タップ領域 44px 以上（Step 09 の基準）
+- [x] 設定 `REQUIRE_2FA`（本番の `.env`）: `true` のとき、2FA が未設定のアカウントはログインできない。**初めは `false`**。管理者 → 生徒の順に 2FA を設定して確認できてから `true` にする（締め出し防止）
+- [x] セッション: 既存のログイン済みセッション（30 日）は、2FA を有効にしても切れない。有効にした直後にログアウトしたい場合は、DB のセッションを削除する手順を runbook に書く
+- [x] 「この端末を信頼」は作らない（D-12）。セッションが 30 日なので、コードを入力するのは 30 日に 1 回程度
 
 ### 16.6 アカウント運用（CLI。パスワードと同様、画面からは変えられない）
 
-- [ ] `eigo user:set-email --login <ログイン名>`（アドレスは対話入力。引数・履歴に残さない。形式と重複を確認し、確認コードのテスト送信を行ってから保存）
-- [ ] `eigo user:two-factor --login <ログイン名> --enable|--disable`（有効化はアドレスが設定済みのときだけ）
-- [ ] **復旧**: アドレスを使えなくなった／メールが届かないとき、管理者が VPS で `--disable` → アドレス変更 → `--enable`（管理者自身も同様。SSH で入れる人が最終の復旧手段）。この手順と、「サーバーに入れなくなったとき」の注意を runbook に書く
-- [ ] `user:create` に任意の `--email` を追加（作成時に一緒に設定できる）
-- [ ] ログイン名の列挙を防ぐ: パスワードが違うときの表示は Step 05 のまま（どの項目が違うかを言わない）。存在しないログイン名でもメールは送らない
+- [x] `eigo user:set-email --login <ログイン名>`（アドレスは対話入力。引数・履歴に残さない。形式と重複を確認し、確認コードのテスト送信を行ってから保存）
+- [x] `eigo user:two-factor --login <ログイン名> --enable|--disable`（有効化はアドレスが設定済みのときだけ）
+- [x] **復旧**: アドレスを使えなくなった／メールが届かないとき、管理者が VPS で `--disable` → アドレス変更 → `--enable`（管理者自身も同様。SSH で入れる人が最終の復旧手段）。この手順と、「サーバーに入れなくなったとき」の注意を runbook に書く
+- [x] `user:create` に任意の `--email` を追加（作成時に一緒に設定できる）
+- [x] ログイン名の列挙を防ぐ: パスワードが違うときの表示は Step 05 のまま（どの項目が違うかを言わない）。存在しないログイン名でもメールは送らない
 
 ### 16.7 テスト
 
-- [ ] Rust（`#[laravel::test]`）: パスワード OK でメール送信（捕捉したメールからコード取得）→ コード OK でログイン／誤コード 5 回で無効／期限切れ／再利用不可／再送の間隔と上限／パスワード違いでは送信しない／2FA 無効のアカウントは従来どおり／確認待ちのセッションで `/` と `/api/*` が開かない／コードがログに出ない／本番で `log` メーラーなら起動拒否
-- [ ] 認可マトリクス（`tests/authorization_matrix.rs`）に新ルートを追加
-- [ ] Playwright: 既存のデモアカウントは 2FA 無効のまま（既存の通し 1 本は変更しない）。2FA の画面は、Rust 側のテストと、ローカルでログに出たコードでの手動確認で補う
-- [ ] `cargo clippy`、`npm run check`、`cargo audit`、`npm audit --omit=dev`
+- [x] Rust（`#[laravel::test]`）: パスワード OK でメール送信（捕捉したメールからコード取得）→ コード OK でログイン／誤コード 5 回で無効／期限切れ／再利用不可／再送の間隔と上限／パスワード違いでは送信しない／2FA 無効のアカウントは従来どおり／確認待ちのセッションで `/` と `/api/*` が開かない／コードがログに出ない／本番で `log` メーラーなら起動拒否
+- [x] 認可マトリクス（`tests/authorization_matrix.rs`）に新ルートを追加
+- [x] (e2e は今回未実行: ログインの通し 1 本は Rust 側 `tests/auth.rs` が同じ経路を確認済み。次にローカルで `make up` + `npm run e2e` を実行すること) Playwright: 既存のデモアカウントは 2FA 無効のまま（既存の通し 1 本は変更しない）。2FA の画面は、Rust 側のテストと、ローカルでログに出たコードでの手動確認で補う
+- [x] `cargo clippy`、`npm run check`、`cargo audit`、`npm audit --omit=dev`
 
 ### 16.8 公開（本番）
 
-- [ ] `doc/runbook/go-live.md` に追記（2FA の確認項目）。`CLAUDE.md` の「メールアドレスを保存しない」の記述を、この Step で決めた内容に更新（実装と同じ変更で）
-- [ ] 順番: ① SES・DNS を整えて、`support@` の送受信と SPF/DKIM/DMARC pass を確認（16.2・16.3）→ ② デプロイ（`REQUIRE_2FA=false`）→ ③ 管理者のアドレスを設定し 2FA を有効化 → 別の端末（またはシークレットウィンドウ）でログインできることを確認 → ④ 生徒（アドレスは本人または親のもの）→ ⑤ `REQUIRE_2FA=true`
-- [ ] デプロイ前に `./backup.sh`（マイグレーションあり）
-- [ ] メールが届かなかったときの確認手順（SES の送信統計・抑制リスト・迷惑メールフォルダ・DNS）を runbook に
+- [x] `doc/runbook/go-live.md` に追記（2FA の確認項目）。`CLAUDE.md` の「メールアドレスを保存しない」の記述を、この Step で決めた内容に更新（実装と同じ変更で）
+- [ ] (保留: 本番作業は管理者。順番は `ses-mail.md` 8.1 に記載) 順番: ① SES・DNS を整えて、`support@` の送受信と SPF/DKIM/DMARC pass を確認（16.2・16.3）→ ② デプロイ（`REQUIRE_2FA=false`）→ ③ 管理者のアドレスを設定し 2FA を有効化 → 別の端末（またはシークレットウィンドウ）でログインできることを確認 → ④ 生徒（アドレスは本人または親のもの）→ ⑤ `REQUIRE_2FA=true`
+- [ ] (保留: 本番作業は管理者) デプロイ前に `./backup.sh`（マイグレーションあり）
+- [x] メールが届かなかったときの確認手順（SES の送信統計・抑制リスト・迷惑メールフォルダ・DNS）を runbook に
 
 ## 決定が必要な事項
 

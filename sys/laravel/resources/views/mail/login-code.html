@@ -1,0 +1,20 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Your eigo sign-in code</h1>
+    <p>Enter this code to finish signing in. It works once and expires in {{ minutes }} minutes.</p>
+    {% call mail.panel() %}
+        <strong style="font-size: 28px; letter-spacing: 6px;">{{ code }}</strong>
+    {% endcall %}
+    <p>If you did not try to sign in, you can ignore this email. Nobody can sign in without your password.</p>
+    <p>サインイン用の確認コードです。{{ minutes }} 分間、1 回だけ使えます。心当たりがなければ、このメールは無視してください。</p>
+    <p>Questions? Reply to this email ({{ support }}).</p>
+{% endblock %}
+
+{# No header: the default one links the app name to APP_URL, and this email must contain no link. #}
+{% block header %}{% endblock %}
+
+{% block footer %}
+    {% call mail.footer() %}eigo{% endcall %}
+{% endblock %}

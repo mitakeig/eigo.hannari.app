@@ -27,6 +27,10 @@ pub async fn user_create(
     /// Sign-in name: a–z, 0–9, `-`, `_` (3–50 characters). Not an email address.
     #[arg(long)]
     login: String,
+    /// Optional: where the sign-in code is sent. Asked for interactively when 2FA is set up
+    /// with `user:set-email`; pass `--email` only to set it at creation.
+    #[arg(long)]
+    email: Option<String>,
     console: &mut Console,
 ) -> laravel::Result<u8> {
     let role = match role.as_str() {
@@ -65,6 +69,15 @@ pub async fn user_create(
         return Ok(1);
     }
 
+    let email = match email.as_deref().map(str::trim).filter(|e| !e.is_empty()) {
+        Some(address) if valid_email(address) => Some(address.to_string()),
+        Some(_) => {
+            console.error("--email does not look like an email address.");
+            return Ok(1);
+        }
+        None => None,
+    };
+
     let password = console
         .password("Password")
         .required(true)
@@ -86,11 +99,26 @@ pub async fn user_create(
         name: &name,
         login_name: &login,
         role,
+        email,
         password: &password
     })
     .await?;
     console.success(format!("Created the {} account `{login}`.", role_name(role)));
     Ok(0)
+}
+
+/// A deliberately simple shape check: one `@`, something on each side, a dot in the domain.
+pub(super) fn valid_email(address: &str) -> bool {
+    let Some((local, domain)) = address.split_once('@') else {
+        return false;
+    };
+    address.len() <= 254
+        && !local.is_empty()
+        && !domain.contains('@')
+        && domain.contains('.')
+        && !domain.starts_with('.')
+        && !domain.ends_with('.')
+        && !address.chars().any(char::is_whitespace)
 }
 
 fn role_name(role: Role) -> &'static str {

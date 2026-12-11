@@ -63,7 +63,7 @@ The user is a high-school student studying English. Treat her study history as p
 - Never commit `.env` files, `APP_KEY`, database dumps, real answer history, real names or photos. Dev, test and demo data are fictional only.
 - No analytics trackers, ads or external CDNs. Fonts are self-hosted.
 - Photos (Step 15) stay on her device (IndexedDB) and are never uploaded.
-- Do not log passwords, session cookies or `APP_KEY`.
+- Do not log passwords, session cookies, `APP_KEY`, sign-in codes or email addresses. Production refuses to boot with `MAIL_MAILER=log`.
 - Question content: only original sentences plus an optional source link. No copied articles, lyrics or fan posts; skip rumors, dating, health and scandals; imported questions are always `draft` until the admin approves them.
 
 ## Project overview
@@ -86,13 +86,13 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 
 ## Authorization model (must hold everywhere)
 
-- Two accounts only: one `student`, one `admin`. Registration, email verification and social login are disabled. Accounts are created only with the CLI (`user:create`).
+- Two accounts only: one `student`, one `admin`. Registration, email verification and social login are disabled. Accounts are created only with the CLI (`user:create`). Sign-in can require a 6-digit code emailed through AWS SES (Step 16); the address (`users.email`) and the 2FA switch (`users.two_factor_enabled`) are changed only with the CLI (`user:set-email`, `user:two-factor`), never from a screen.
 - Every screen and API requires login except the login page and `/up`.
 - The student sees **only her own** data. APIs never take a user ID from the path, query or body; they use the session's user.
 - `/admin/*` is admin only. IDs outside the user's permission return 404.
 - Correct answers are never sent to the client before the answer is recorded. Students never receive `draft` or `retired` questions.
 - Every new route must be added to the authorization-matrix test `tests/authorization_matrix.rs` (a route missing from it fails the test).
-- Sign-in uses `users.login_name` (no real email addresses are stored). Routes live in `routes/web.rs` only; JSON endpoints go under `/api` there (the framework's `api` group has no session).
+- Sign-in uses `users.login_name`. The only real email address stored is each account's 2FA address (`users.email`, optional, not unique, never serialized to the client, shown only masked as `k***@gmail.com`, never logged). Tests use fictional `example.test` addresses. Routes live in `routes/web.rs` only; JSON endpoints go under `/api` there (the framework's `api` group has no session).
 
 ## Learning rules (spec §6; implemented in `src/learning/`)
 

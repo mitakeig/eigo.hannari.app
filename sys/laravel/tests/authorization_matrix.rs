@@ -59,6 +59,11 @@ const MATRIX: &[Row] = &[
     // Sign in: guests only.
     row("GET", "/login", Ok, RedirectTo("/"), RedirectTo("/")),
     row("POST", "/login", Invalid, RedirectTo("/"), RedirectTo("/")),
+    // The code step (Step 16): open only while a password was just accepted. With no pending
+    // sign-in a guest is sent back to the login page; signed-in users are sent home.
+    row("GET", "/login/verify", RedirectTo("/login"), RedirectTo("/"), RedirectTo("/")),
+    row("POST", "/login/verify", Invalid, RedirectTo("/"), RedirectTo("/")),
+    row("POST", "/login/verify/resend", RedirectTo("/login"), RedirectTo("/"), RedirectTo("/")),
     // Home and sign out: any signed-in user.
     row("GET", "/", LOGIN, Ok, Ok),
     row("POST", "/logout", LOGIN, RedirectTo("/login"), RedirectTo("/login")),

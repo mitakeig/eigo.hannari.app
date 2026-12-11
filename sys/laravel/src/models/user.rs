@@ -20,8 +20,13 @@ pub struct User {
     /// Sign-in name (`#[auth(username)]`). Not an email address: no real address is stored.
     #[auth(username)]
     pub login_name: String,
-    /// Unused by the app; kept because the framework's `users` table has it.
+    /// Where the sign-in code is sent (Step 16). Optional, not unique (the student may use a
+    /// parent's address). Set only from the server CLI; never shown or logged in full.
+    #[serde(skip)]
     pub email: Option<String>,
+    /// Whether signing in needs an emailed code. Set only from the server CLI.
+    #[default]
+    pub two_factor_enabled: bool,
     #[default]
     pub role: Role,
     pub email_verified_at: Option<Timestamp>,

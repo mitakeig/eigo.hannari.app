@@ -11,6 +11,7 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .booted(|_app| async { crate::mail::check_production_mailer() })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })

@@ -6,3 +6,4 @@ pub mod questions;
 pub mod rounds;
 pub mod school;
 pub mod summary;
+pub mod two_factor;

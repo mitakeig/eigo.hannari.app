@@ -1,6 +1,7 @@
 mod inspire;
 mod questions_import;
 mod user_create;
+mod user_two_factor;
 
 use laravel::schedule::{self, Schedule};
 

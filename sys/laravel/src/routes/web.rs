@@ -13,6 +13,10 @@ pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::show_login);
         route.post("/login", auth::login);
+        // Step 16: the code step. Open only while a password has just been accepted.
+        route.get("/login/verify", auth::show_verify);
+        route.post("/login/verify", auth::verify);
+        route.post("/login/verify/resend", auth::resend);
     });
 
     // Signed-in users (student or admin).

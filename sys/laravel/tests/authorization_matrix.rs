@@ -77,12 +77,15 @@ const MATRIX: &[Row] = &[
     row("GET", "/api/tower", LOGIN, Ok, NotFound),
     // School-test mistakes (student only). An empty form is rejected; a question that is not the
     // student's own (here a bank question) answers 404 on delete.
+    row("GET", "/summary", LOGIN, Ok, NotFound),
     row("GET", "/school", LOGIN, Ok, NotFound),
     row("POST", "/api/school-mistakes", LOGIN, Invalid, NotFound),
     row("PUT", "/api/school-mistakes/{question}", LOGIN, Invalid, NotFound),
     row("DELETE", "/api/school-mistakes/{question}", LOGIN, NotFound, NotFound),
     // Admin area: admin only; the student gets a 404 so the page's existence is not revealed.
     row("GET", "/admin", LOGIN, NotFound, Ok),
+    // The admin sees the one student's summary (the same one the student sees).
+    row("GET", "/admin/summary", LOGIN, NotFound, Ok),
     row("GET", "/admin/import", LOGIN, NotFound, Ok),
     row("POST", "/admin/import/preview", LOGIN, NotFound, Invalid),
     row("POST", "/admin/import/commit", LOGIN, NotFound, Invalid),

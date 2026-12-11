@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::admin::{import, questions};
-use crate::http::handlers::{api, auth, home, school, student};
+use crate::http::handlers::{api, auth, home, school, student, summary};
 use crate::http::middleware::require_role;
 use crate::models::Role;
 
@@ -28,6 +28,7 @@ pub fn routes(route: &mut Router) {
             route.get("/settings", student::settings);
             route.put("/settings", student::update_settings);
 
+            route.get("/summary", summary::student);
             route.get("/school", school::show);
             route.post("/api/school-mistakes", school::create);
             route.put("/api/school-mistakes/{question}", school::update);
@@ -44,6 +45,7 @@ pub fn routes(route: &mut Router) {
         // Admin only (404 for everyone else).
         route.middleware(require_role(Role::Admin)).group(|route| {
             route.get("/admin", questions::index);
+            route.get("/admin/summary", summary::admin);
             route.get("/admin/import", import::show);
             route.post("/admin/import/preview", import::preview);
             route.post("/admin/import/commit", import::commit);

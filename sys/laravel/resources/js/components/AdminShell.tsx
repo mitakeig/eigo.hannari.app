@@ -13,6 +13,9 @@ export default function AdminShell({ title, children }: { title: string; childre
                     <Link href="/admin" className="min-h-11 content-center underline-offset-4 hover:underline">
                         Questions
                     </Link>
+                    <Link href="/admin/summary" className="min-h-11 content-center underline-offset-4 hover:underline">
+                        Summary
+                    </Link>
                     <Link href="/admin/import" className="min-h-11 content-center underline-offset-4 hover:underline">
                         Import
                     </Link>

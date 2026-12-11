@@ -20,6 +20,9 @@ export default function Home({ name, role }: Props) {
                 <Link href="/admin" className="inline-flex min-h-12 items-center text-brand underline">
                     Questions
                 </Link>
+                <Link href="/admin/summary" className="inline-flex min-h-12 items-center text-brand underline">
+                    Weekly summary
+                </Link>
                 <Link href="/admin/import" className="inline-flex min-h-12 items-center text-brand underline">
                     Import questions
                 </Link>

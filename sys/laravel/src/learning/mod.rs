@@ -12,6 +12,7 @@ pub mod review;
 pub mod rng;
 pub mod selection;
 pub mod streak;
+pub mod summary;
 pub mod trend;
 
 pub use day::Day;

@@ -26,7 +26,7 @@ use crate::timezone::{day_of, today, today_day};
 
 /// Questions asked in the last this-many answers are avoided when a round is chosen.
 const RECENT_ANSWERS: usize = 20;
-const DEFAULT_GOAL: i16 = 3;
+pub(crate) const DEFAULT_GOAL: i16 = 3;
 /// A review round holds at most this many due items (the rest wait for the next one).
 pub const MAX_REVIEW_ROUND: usize = 10;
 
@@ -38,7 +38,7 @@ pub(crate) fn now() -> Timestamp {
     laravel::now().timestamp()
 }
 
-fn date_text(day: Day) -> String {
+pub(crate) fn date_text(day: Day) -> String {
     timestamp_of(day)
         .in_tz(crate::timezone::APP_TIMEZONE)
         .expect("Asia/Tokyo is in the bundled IANA database")
@@ -59,13 +59,13 @@ fn slot_of(slot: Slot) -> RoundSlot {
 // ---------------------------------------------------------------- history
 
 /// Everything one student has answered, with the topic of every question.
-struct History {
-    attempts: Vec<Attempt>,
-    topic_of: HashMap<u64, u64>,
-    topics: Vec<Topic>,
+pub(crate) struct History {
+    pub(crate) attempts: Vec<Attempt>,
+    pub(crate) topic_of: HashMap<u64, u64>,
+    pub(crate) topics: Vec<Topic>,
 }
 
-async fn history(user_id: u64) -> laravel::Result<History> {
+pub(crate) async fn history(user_id: u64) -> laravel::Result<History> {
     let attempts = Attempt::query()
         .filter(Attempt::user_id.eq(user_id))
         .order_by(Attempt::answered_at.asc())

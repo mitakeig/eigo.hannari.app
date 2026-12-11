@@ -60,6 +60,7 @@ for (const [path, name] of [
     ['/tower', 'tower'],
     ['/review', 'review'],
     ['/settings', 'settings'],
+    ['/summary', 'summary'],
 ]) {
     take(audit(path, name));
 }

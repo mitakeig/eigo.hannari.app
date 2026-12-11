@@ -155,6 +155,14 @@ export default function Home({ today }: { today: Today }) {
             </section>
 
             <Link
+                href="/summary"
+                className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5"
+            >
+                <span className="font-semibold">This week</span>
+                <span className="text-muted">See your week →</span>
+            </Link>
+
+            <Link
                 href="/settings"
                 className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#B9BED0] px-5"
             >

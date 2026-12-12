@@ -50,7 +50,7 @@ If `laravel-rust` uses a local `[patch.crates-io]` override pointing at a local 
 Locate the bundled documentation directory for the **newly installed** `laravel-rust` version:
 
 ```sh
-node ../agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs
+node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs
 ```
 
 Read `<docs>/upgrade.md` in full. Always read it *after* bumping `Cargo.toml` and updating `Cargo.lock` so you are reading the new release's upgrade instructions, not the old version's.
@@ -64,7 +64,7 @@ Read `<docs>/upgrade.md` in full. Always read it *after* bumping `Cargo.toml` an
    - Apply the migration wherever the codebase uses the changed API. Skip items that do not apply to this application.
    - Review any behavioral or default changes (such as config or middleware defaults) against `src/app.rs`, `src/config/`, `.env` / `.env.example`, and production settings, and call out anything the user should double-check in deployment environments.
    - Consult the relevant guide in `<docs>/` if you need full signature or behavior details for a migrated API.
-4. Check `sys/agents/skills/` in this repository for any skill examples that reference changed APIs and update them to stay in sync.
+4. Check `.agents/skills/` in this repository for any skill examples that reference changed APIs and update them to stay in sync.
 
 ## 5. Verify the Application
 

@@ -79,7 +79,7 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 
 - Current release is **0.x (0.3.0 at planning time), not 1.0**. Breaking changes may land in any release. Pin `laravel-rust = "=x.y.z"` in `Cargo.toml` and commit `Cargo.lock`. Upgrade only on its own branch after reading the changelog (D-7); never together with a feature.
 - The crate is `laravel-rust`, imported as `laravel::prelude::*`. The app's library crate is always named `app`. Needs Rust 1.99+.
-- Docs: the crate bundles the full Markdown docs for the exact version. Find them with `node ../agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` (from `sys/laravel/`) (under `~/.cargo/registry/src/*/laravel-rust-<ver>/docs/`). Never guess the API from Laravel PHP; read the guide first. Framework conventions and skills for this app are in `sys/agents/AGENTS.md` and `sys/agents/skills/`; follow them.
+- Docs: the crate bundles the full Markdown docs for the exact version. Find them with `node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` (from `sys/laravel/`) (under `~/.cargo/registry/src/*/laravel-rust-<ver>/docs/`). Never guess the API from Laravel PHP; read the guide first. Framework conventions and skills for this app are in `sys/laravel/AGENTS.md` and `sys/laravel/.agents/skills/`; follow them.
 - Breaking changes between versions are recorded in the bundled `docs/upgrade.md`. Upstream repo: `laravel/rust-framework`.
 - The scaffold has no login/registration routes; login is written by us (Step 05). Migrations are Rust files in `database/migrations/`.
 - Migrations are forward-only. Do not edit a migration that has run in production; add a new one.
@@ -106,9 +106,8 @@ eigo: a Eiken grammar trainer for private family use for one student (the learne
 
 The repo root holds only `doc/`, `sys/`, `CLAUDE.md`, `.gitignore` and `.github/` (GitHub requires workflows at the root). `sys/` is split by role:
 
-- `sys/laravel/` — the Laravel Rust app and everything its tools need: source, `Cargo.toml`, `package.json`, `node_modules/`, `target/`, `.env`. Run `cargo`, `npm` and `laravel` here.
+- `sys/laravel/` — the Laravel Rust app and everything its tools need: source, the scaffold's `AGENTS.md` and AI skills (`.agents/skills/`), `Cargo.toml`, `package.json`, `node_modules/`, `target/`, `.env`. Run `cargo`, `npm` and `laravel` here.
 - `sys/deploy/` — Docker and server files (not part of the Laravel project).
-- `sys/agents/` — the scaffold's `AGENTS.md` and AI skills (not part of the Laravel project).
 - `sys/Makefile` — runs everything; **run `make` from `sys/`** (it enters `laravel/` itself).
 
 | Path | Contents |
@@ -117,11 +116,11 @@ The repo root holds only `doc/`, `sys/`, `CLAUDE.md`, `.gitignore` and `.github/
 | `sys/laravel/src/` | Laravel Rust app: `app.rs`, `routes/web.rs` (no `api.rs`: the `api` group has no session; JSON goes under `/api` in `web.rs`), `policies/`, `http/handlers/`, `actions/`, `models/`, `jobs/`, `config/`, plus `learning/` and `content/` (own modules, pure Rust) and `actions/` (DB glue for import/review) |
 | `sys/laravel/resources/js/pages/` | Inertia pages (Home, Question, Tower, Review, Settings, Admin) |
 | `sys/laravel/resources/views/` | Server-side templates |
+| `sys/laravel/AGENTS.md`, `sys/laravel/.agents/` | Scaffold's framework conventions and AI `skills/` (e.g. `writing-laravel-rust-apps`) |
 | `sys/laravel/database/` | `migrations/` (Rust schema builder, forward-only), `seeders/`, `schema/` |
 | `sys/laravel/tests/` | `#[laravel::test]` tests and the authorization matrix |
 | `sys/laravel/e2e/` | Playwright scenario |
 | `sys/deploy/` | `compose.dev.yml` + `Dockerfile.dev` + `dev-entrypoint.sh` (local), `Dockerfile`, `compose.prod.yml`, `deploy.sh`, `backup/` (Step 02, prod files are git-ignored), `.env.example` |
-| `sys/agents/` | `AGENTS.md` (framework conventions) and `skills/` (e.g. `writing-laravel-rust-apps`) |
 | `sys/Makefile` | Entry point for all commands (`cd laravel` inside each target) |
 | `sys/laravel/Cargo.toml`, `package.json`, `.env.example` | Build and config files |
 | `.github/workflows/` | `ci.yml` only (runs with `working-directory: sys`) |

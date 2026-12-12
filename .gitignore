@@ -1,5 +1,5 @@
 # === This repository is PUBLIC (github.com/mitakeig). Nothing below may be committed. ===
-# Layout: doc/ (documents) and sys/ (laravel/ = the app, deploy/ = Docker and server files, agents/ = AI skills).
+# Layout: doc/ (documents) and sys/ (laravel/ = the app, deploy/ = Docker and server files; AI skills are in laravel/.agents/).
 # Patterns containing "/" are relative to this file, so system paths start with sys/.
 
 # --- Secrets and environment ---

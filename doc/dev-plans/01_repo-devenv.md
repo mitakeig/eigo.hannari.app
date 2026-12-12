@@ -18,7 +18,7 @@
 
 - [x] Rust 1.99 以上（rustup）、Node.js LTS、Git、Docker Desktop
 - [x] `laravel` CLI: `powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"`。`laravel --version` で Herd/Composer 版に隠れていないか確認
-- [x] `laravel new app-tmp --rust`（スターターキット: React）→ 動作確認後、本体を **`sys/laravel/`** に配置。Laravel プロジェクトに含まれないものは別ディレクトリ（`sys/deploy/` = Docker・サーバー関連、`sys/agents/` = スキャフォールド付属の `AGENTS.md` とスキル、`sys/Makefile`）。リポジトリ直下は `doc/`・`sys/`・`CLAUDE.md`・`.gitignore`・`.github/` のみ（2026-12-10 ユーザー指示）。クレート名は `eigo`（`Cargo.toml` の `[package] name`。ライブラリ名は常に `app`）
+- [x] `laravel new app-tmp --rust`（スターターキット: React）→ 動作確認後、本体を **`sys/laravel/`** に配置。Laravel プロジェクトに含まれないものは別ディレクトリ（`sys/deploy/` = Docker・サーバー関連、スキャフォールド付属の `AGENTS.md` と `.agents/skills/` は `sys/laravel/` 直下（2026-12-12 に `sys/agents/` から戻した）、`sys/Makefile`）。リポジトリ直下は `doc/`・`sys/`・`CLAUDE.md`・`.gitignore`・`.github/` のみ（2026-12-10 ユーザー指示）。クレート名は `eigo`（`Cargo.toml` の `[package] name`。ライブラリ名は常に `app`）
 - [x] `Cargo.toml` で `laravel-rust = "=0.3.0"`（現行。2026-12-08 公開、**1.0 ではなくベータ**）と **完全固定**。`Cargo.lock` もコミット
 - [x] 公式リポジトリの所在を確認（`laravel/rust` か `laravel/rust-framework`。D-9）し、変更履歴・Issue の参照先を `dev-results/01` に記録
 - [x] 新版が出ていないか `cargo search laravel-rust` / crates.io で確認し、採用版を結果ファイルに記録（版はこの時点のものを使う）
@@ -50,7 +50,7 @@
 
 ## 確認結果の要約（詳細は `dev-results/01`）
 
-- 公式ドキュメントは **クレートに同梱**（`~/.cargo/registry/src/*/laravel-rust-0.3.0/docs/`。`node ../agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` で場所が分かる）。以後はこれを一次情報とする。
+- 公式ドキュメントは **クレートに同梱**（`~/.cargo/registry/src/*/laravel-rust-0.3.0/docs/`。`node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` で場所が分かる）。以後はこれを一次情報とする。
 - 本番ビルド: 単一バイナリ（release 約 30MB、マイグレーション内蔵）+ `sys/laravel/public/` + `sys/laravel/resources/views/` + `sys/laravel/storage/`。実際に release をビルドし、`APP_ENV=production` で `/up`・`/`・`/build/assets/*` が 200 を確認。
 - 登録ルート: スキャフォールドには **ログイン・登録・ログアウトのルート自体がない**（`/register` は 404）。ログインは自作（Step 05）。
 - テスト: `#[laravel::test]` + `refresh_database`（テストごとに DB コピー、ロールバック）で、DB 書き込みと CLI コマンド呼び出しのテストが動作。

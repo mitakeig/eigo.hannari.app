@@ -7,3 +7,5 @@ storage
 public/build
 public/hot
 .cargo/config.local.toml
+.agents
+AGENTS.md

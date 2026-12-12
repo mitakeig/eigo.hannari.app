@@ -138,7 +138,7 @@ export default function Home({ today }: { today: Today }) {
                             {!resuming && (
                                 <Link
                                     href={`/round?kind=drill&topic=${weak.topic_id}`}
-                                    className="flex min-h-11 items-center font-semibold text-brand"
+                                    className="flex min-h-11 min-w-11 items-center justify-end font-semibold text-brand"
                                 >
                                     Drill →
                                 </Link>
